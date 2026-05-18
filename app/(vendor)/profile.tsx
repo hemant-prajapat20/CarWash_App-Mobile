@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Alert, TextInput } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Alert, TextInput, Switch } from 'react-native';
 import { MapPin, Edit2, CheckCircle2, Globe, Mail, Phone, ShieldCheck, Settings, Menu } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import api from '../../services/api';
@@ -41,6 +41,22 @@ export default function VendorProfile() {
       }
     } catch (err) {
       Alert.alert('Error', 'Update failed');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleHomeServiceToggle = async (value: boolean) => {
+    setSaving(true);
+    try {
+      const updated = { ...profile, isHomeServiceAvailable: value };
+      const res = await api.put('/vendor/profile', updated);
+      if (res.data.success) {
+        setProfile(res.data.data);
+        Alert.alert('Success', `Home service support ${value ? 'enabled' : 'disabled'}`);
+      }
+    } catch (err) {
+      Alert.alert('Error', 'Update failed to sync with server');
     } finally {
       setSaving(false);
     }
@@ -155,6 +171,22 @@ export default function VendorProfile() {
                 <TouchableOpacity className="absolute top-5 right-5">
                   <Edit2 size={14} color="#2563eb" />
                 </TouchableOpacity>
+              </View>
+
+              {/* HOME SERVICE SUPPORT Toggle Card */}
+              <View className="w-full bg-blue-50/20 rounded-[24px] p-5 relative mt-4 border border-blue-100/50 flex-row items-center justify-between">
+                <View className="flex-1 pr-6">
+                  <Text className="text-[10px] font-black text-blue-600 uppercase tracking-widest mb-1.5">HOME SERVICE SUPPORT</Text>
+                  <Text className="text-[10px] font-bold text-slate-500 leading-4">
+                    Offer convenient mobile washing at customer locations
+                  </Text>
+                </View>
+                <Switch
+                  value={profile?.isHomeServiceAvailable || false}
+                  onValueChange={handleHomeServiceToggle}
+                  trackColor={{ false: '#cbd5e1', true: '#2563eb' }}
+                  thumbColor={profile?.isHomeServiceAvailable ? '#ffffff' : '#f4f4f5'}
+                />
               </View>
             </View>
 

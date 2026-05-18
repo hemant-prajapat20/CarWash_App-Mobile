@@ -2,7 +2,7 @@ import { Drawer } from 'expo-router/drawer';
 import { DrawerContentScrollView, DrawerItemList } from '@react-navigation/drawer';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { useDispatch } from 'react-redux';
-import { logout, switchRole } from '../../store/authSlice';
+import { logout } from '../../store/authSlice';
 import { router } from 'expo-router';
 import { Waves, LayoutDashboard, Inbox, Clock, Package, Users, Contact, Receipt, BarChart3, Bell, User, LogOut } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -36,16 +36,7 @@ function CustomDrawerContent(props: any) {
       </DrawerContentScrollView>
 
       {/* Footer Section */}
-      <View className="p-6 border-t border-slate-50 gap-3">
-        <TouchableOpacity 
-          onPress={() => dispatch(switchRole())}
-          activeOpacity={0.7}
-          className="flex-row items-center gap-3 bg-blue-50 px-5 py-4 rounded-[20px] border border-blue-100"
-        >
-          <Waves size={18} color="#2563eb" />
-          <Text className="text-xs font-black text-blue-600 uppercase tracking-widest flex-1">Customer Portal</Text>
-        </TouchableOpacity>
-
+      <View className="p-6 border-t border-slate-50">
         <TouchableOpacity 
           onPress={handleLogout}
           activeOpacity={0.7}

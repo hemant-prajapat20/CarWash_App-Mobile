@@ -13,9 +13,7 @@ import { DrawerActions } from '@react-navigation/native';
 import * as WebBrowser from 'expo-web-browser';
 import api from '../../services/api';
 import { useSelector } from 'react-redux';
-import RazorpayCheckout from 'react-native-razorpay';
-// Fallback check for different import styles
-const Razorpay = RazorpayCheckout || (require('react-native-razorpay') as any).default || require('react-native-razorpay');
+
 import { HeaderNotificationIcon } from '../../components/HeaderNotificationIcon';
 
 const STEPS = ['Vehicle', 'Service', 'Time Slot', 'Confirm'];
@@ -122,22 +120,6 @@ export default function BookServiceScreen() {
       if (!orderRes.data.success) throw new Error('Failed to create payment order');
       const order = orderRes.data.data;
 
-      const options = {
-        description: `Service Booking: ${bookingData.service.name}`,
-        image: 'https://i.imgur.com/3g7nmJC.png',
-        currency: order.currency,
-        key: process.env.EXPO_PUBLIC_RAZORPAY_KEY_ID || 'rzp_test_SbIYMAQzqrEkAM',
-        amount: order.amount,
-        name: 'Chakaachak',
-        order_id: order.id,
-        prefill: {
-          email: user?.email || 'customer@example.com',
-          contact: user?.phone || '9999999999',
-          name: user?.fullName || 'Customer'
-        },
-        theme: { color: '#2563eb' }
-      };
-
       const cleanupBooking = async (bId: string) => {
         try {
           await api.delete(`/customer/bookings/${bId}`);
@@ -147,92 +129,49 @@ export default function BookServiceScreen() {
         }
       };
 
-      // 4. Trigger Payment or Simulation
+      // 4. Trigger Hosted Web Checkout Flow (Universal compatibility, works with New Architecture)
+      const baseUrl = api.defaults.baseURL;
+      const key = process.env.EXPO_PUBLIC_RAZORPAY_KEY_ID || 'rzp_test_SbIYMAQzqrEkAM';
+      
+      const hostedUrl = `${baseUrl}/payment/hosted?orderId=${order.id}&amount=${order.amount}&key=${key}&name=${encodeURIComponent(user?.fullName || 'Customer')}&email=${user?.email || 'customer@example.com'}&contact=${user?.phone || '9999999999'}`;
+
       try {
-        // Explicitly check for the NATIVE BRIDGE (Only exists in dev builds)
-        const isNativeReady = !!NativeModules.RazorpayCheckout;
+        const result = await WebBrowser.openAuthSessionAsync(hostedUrl, 'mobilefrontend://');
+        
+        if (result.type === 'success' && result.url) {
+          const url = result.url;
+          if (url.includes('payment-success')) {
+            // 🚀 OPTIMISTIC UI: Show success screen instantly!
+            setCurrentStep(4);
 
-        if (!isNativeReady) {
-          throw new Error('RAZORPAY_NATIVE_MISSING');
-        }
-
-        Razorpay.open(options).then(async (data: any) => {
-          try {
-            const verifyRes = await api.post('/payment/verify', {
-              razorpay_order_id: data.razorpay_order_id,
-              razorpay_payment_id: data.razorpay_payment_id,
-              razorpay_signature: data.razorpay_signature,
-              bookingId: booking._id,
+            // Extract params and verify in background
+            const paramsStr = url.split('?')[1];
+            const queryParams: any = {};
+            paramsStr.split('&').forEach(pair => {
+              const [key, val] = pair.split('=');
+              queryParams[key] = val;
             });
 
-            if (verifyRes.data.success) {
-              setCurrentStep(4);
-            } else {
-              await cleanupBooking(booking._id);
-              Alert.alert('Payment Failed', verifyRes.data.message || 'Verification failed. Booking discarded.');
-            }
-          } catch (err: any) {
-            await cleanupBooking(booking._id);
-            Alert.alert('Payment Error', err.response?.data?.message || 'Error verifying payment. Booking discarded.');
-          } finally {
-            setLoading(false);
-          }
-        }).catch(async (error: any) => {
-          await cleanupBooking(booking._id);
-          console.error('Razorpay Error:', error);
-          Alert.alert(
-            'Payment Error', 
-            `Could not open checkout: ${error.description || 'Unknown error'}\nCode: ${error.code || 'N/A'}`
-          );
-          setLoading(false);
-        });
-      } catch (nativeErr) {
-        // Fallback to REAL WEB CHECKOUT instantly if Native Module fails or is missing (e.g. Expo Go)
-        const baseUrl = api.defaults.baseURL;
-        const key = process.env.EXPO_PUBLIC_RAZORPAY_KEY_ID || 'rzp_test_SbIYMAQzqrEkAM';
-        
-        const hostedUrl = `${baseUrl}/payment/hosted?orderId=${order.id}&amount=${order.amount}&key=${key}&name=${encodeURIComponent(user?.fullName || 'Customer')}&email=${user?.email || 'customer@example.com'}&contact=${user?.phone || '9999999999'}`;
-
-        try {
-          const result = await WebBrowser.openAuthSessionAsync(hostedUrl, 'mobilefrontend://');
-          
-          if (result.type === 'success' && result.url) {
-            const url = result.url;
-            if (url.includes('payment-success')) {
-              // 🚀 OPTIMISTIC UI: Show success screen instantly!
-              setCurrentStep(4);
-
-              // Extract params and verify in background
-              const paramsStr = url.split('?')[1];
-              const queryParams: any = {};
-              paramsStr.split('&').forEach(pair => {
-                const [key, val] = pair.split('=');
-                queryParams[key] = val;
-              });
-
-              api.post('/payment/verify', {
-                razorpay_order_id: queryParams.razorpay_order_id || order.id,
-                razorpay_payment_id: queryParams.razorpay_payment_id,
-                razorpay_signature: queryParams.razorpay_signature,
-                bookingId: booking._id,
-              }).catch(vErr => {
-                console.error('Background verification failed', vErr);
-                // If it really failed, we could alert the user here, but for UI feel 
-                // we've already shown success.
-              });
-            } else {
-              await cleanupBooking(booking._id);
-              Alert.alert('Payment Cancelled', 'The payment process was cancelled.');
-            }
+            api.post('/payment/verify', {
+              razorpay_order_id: queryParams.razorpay_order_id || order.id,
+              razorpay_payment_id: queryParams.razorpay_payment_id,
+              razorpay_signature: queryParams.razorpay_signature,
+              bookingId: booking._id,
+            }).catch(vErr => {
+              console.error('Background verification failed', vErr);
+            });
           } else {
             await cleanupBooking(booking._id);
+            Alert.alert('Payment Cancelled', 'The payment process was cancelled.');
           }
-        } catch (e) {
+        } else {
           await cleanupBooking(booking._id);
-          Alert.alert('Error', 'Failed to open payment gateway.');
-        } finally {
-          setLoading(false);
         }
+      } catch (e) {
+        await cleanupBooking(booking._id);
+        Alert.alert('Error', 'Failed to open payment gateway.');
+      } finally {
+        setLoading(false);
       }
 
     } catch (err) {

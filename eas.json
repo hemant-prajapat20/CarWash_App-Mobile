@@ -1,0 +1,44 @@
+{
+  "cli": {
+    "version": ">= 14.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://car-wash-app-3.onrender.com/api",
+        "EXPO_PUBLIC_RAZORPAY_KEY_ID": "rzp_test_SbIYMAQzqrEkAM"
+      }
+    },
+    "preview": {
+      "node": "20.19.4",
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://car-wash-app-3.onrender.com/api",
+        "EXPO_PUBLIC_RAZORPAY_KEY_ID": "rzp_test_SbIYMAQzqrEkAM"
+      }
+    },
+    "production": {
+      "node": "20.19.4",
+      "autoIncrement": true,
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://car-wash-app-3.onrender.com/api",
+        "EXPO_PUBLIC_RAZORPAY_KEY_ID": "rzp_live_your_live_key_here"
+      }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}

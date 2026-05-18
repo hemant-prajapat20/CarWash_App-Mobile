@@ -13,7 +13,6 @@ import { DrawerActions } from '@react-navigation/native';
 import * as WebBrowser from 'expo-web-browser';
 import api from '../../services/api';
 import { useSelector } from 'react-redux';
-
 import { HeaderNotificationIcon } from '../../components/HeaderNotificationIcon';
 
 const STEPS = ['Vehicle', 'Service', 'Time Slot', 'Confirm'];
@@ -35,6 +34,12 @@ export default function BookServiceScreen() {
     slot: null as any,
   });
 
+  // Home Doorstep Service Booking & Cash Payment States
+  const [paymentMode, setPaymentMode] = useState<'Online' | 'Cash'>('Online');
+  const [serviceType, setServiceType] = useState<'Shop' | 'Home'>('Shop');
+  const [homeAddress, setHomeAddress] = useState({ address: '', city: '' });
+  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+
   // Add Vehicle Modal State
   const [isVehicleModalOpen, setIsVehicleModalOpen] = useState(false);
   const [isSubmittingVehicle, setIsSubmittingVehicle] = useState(false);
@@ -43,8 +48,8 @@ export default function BookServiceScreen() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      // Fetch Detailed Vendor Info
-      const vRes = await api.get(`/customer/vendors/${vendorId}`);
+      // Fetch Detailed Vendor Info dynamically using selected date
+      const vRes = await api.get(`/customer/vendors/${vendorId}?date=${selectedDate}`);
       if (vRes.data.success) {
         setVendorData(vRes.data.data);
       }
@@ -64,6 +69,21 @@ export default function BookServiceScreen() {
   useEffect(() => {
     if (vendorId) fetchData();
   }, [vendorId]);
+
+  const handleDateSelect = async (dateStr: string) => {
+    setSelectedDate(dateStr);
+    setBookingData(prev => ({ ...prev, slot: null }));
+    
+    // Fetch slots dynamically in background
+    try {
+      const vRes = await api.get(`/customer/vendors/${vendorId}?date=${dateStr}`);
+      if (vRes.data.success) {
+        setVendorData(vRes.data.data);
+      }
+    } catch (err) {
+      console.error('Failed to fetch slots for date', err);
+    }
+  };
 
   const handleAddVehicle = async () => {
     if (!newVehicle.make || !newVehicle.model || !newVehicle.plateNumber) {
@@ -98,22 +118,47 @@ export default function BookServiceScreen() {
       return;
     }
 
+    // Validation for Home Service type
+    if (serviceType === 'Home') {
+      if (!homeAddress.address.trim() || !homeAddress.city.trim()) {
+        Alert.alert('Address Required', 'Please enter your complete address and city for Home Doorstep Service.');
+        return;
+      }
+    }
+
     setLoading(true);
     try {
-      const payload = {
+      const payload: any = {
         vendorId,
         vehicle: bookingData.vehicle,
         service: bookingData.service,
         slot: {
-          date: new Date(),
+          date: selectedDate,
           time: bookingData.slot
-        }
+        },
+        paymentMode,
+        serviceType,
       };
+
+      if (serviceType === 'Home') {
+        payload.homeAddress = {
+          address: homeAddress.address.trim(),
+          city: homeAddress.city.trim()
+        };
+      }
       
       const bookingRes = await api.post('/customer/bookings', payload);
       if (!bookingRes.data.success) throw new Error('Failed to create booking');
       const booking = bookingRes.data.data;
 
+      // Skip Razorpay if Cash payment is selected
+      if (paymentMode === 'Cash') {
+        setCurrentStep(4);
+        setLoading(false);
+        return;
+      }
+
+      // Online payment flow using Hosted Web Checkout
       const orderRes = await api.post('/payment/create-order', {
         amount: bookingData.service.price,
       });
@@ -129,7 +174,6 @@ export default function BookServiceScreen() {
         }
       };
 
-      // 4. Trigger Hosted Web Checkout Flow (Universal compatibility, works with New Architecture)
       const baseUrl = api.defaults.baseURL;
       const key = process.env.EXPO_PUBLIC_RAZORPAY_KEY_ID || 'rzp_test_SbIYMAQzqrEkAM';
       
@@ -183,11 +227,51 @@ export default function BookServiceScreen() {
 
   const nextStep = () => {
     if (currentStep === 1 && !bookingData.vehicle) return Alert.alert('Select Vehicle', 'Please select a vehicle to continue.');
-    if (currentStep === 2 && !bookingData.service) return Alert.alert('Select Service', 'Please select a service to continue.');
+    
+    if (currentStep === 2) {
+      if (!bookingData.service) return Alert.alert('Select Service', 'Please select a service to continue.');
+      if (serviceType === 'Home') {
+        if (!homeAddress.address.trim() || !homeAddress.city.trim()) {
+          return Alert.alert('Address Required', 'Please enter your complete address and city for Home Doorstep Service.');
+        }
+      }
+    }
+    
     if (currentStep === 3 && !bookingData.slot) return Alert.alert('Select Time', 'Please select a time slot to continue.');
 
     if (currentStep === 3) handleFinalBooking();
     else setCurrentStep(prev => prev + 1);
+  };
+
+  const getNext7Days = () => {
+    const days = [];
+    const weekday = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    for (let i = 0; i < 7; i++) {
+      const d = new Date();
+      d.setDate(d.getDate() + i);
+      const dateStr = d.toISOString().split('T')[0];
+      days.push({
+        dateStr,
+        dayName: weekday[d.getDay()],
+        dayNum: d.getDate(),
+        month: d.toLocaleString('en-US', { month: 'short' }),
+      });
+    }
+    return days;
+  };
+
+  const isSlotPassed = (slotTime: string, dateStr: string) => {
+    const todayStr = new Date().toISOString().split('T')[0];
+    if (dateStr !== todayStr) return false;
+    
+    const [slotHour, slotMin] = slotTime.split(':').map(Number);
+    const now = new Date();
+    const currentHour = now.getHours();
+    const currentMin = now.getMinutes();
+    
+    if (currentHour > slotHour) return true;
+    if (currentHour === slotHour && currentMin >= slotMin) return true;
+    return false;
   };
 
   if (loading && currentStep === 1) {
@@ -299,6 +383,67 @@ export default function BookServiceScreen() {
 
             {currentStep === 2 && (
               <View className="flex-1">
+                 {/* Home Doorstep Service Selector Toggles */}
+                 {vendor?.isHomeServiceAvailable === true && (
+                   <View className="mb-8">
+                     <Text className="text-sm font-black text-slate-900 uppercase tracking-tight mb-4">Service Mode</Text>
+                     <View className="flex-row bg-slate-100 p-1.5 rounded-2xl">
+                       <TouchableOpacity
+                         onPress={() => setServiceType('Shop')}
+                         className={`flex-1 py-3.5 rounded-xl items-center justify-center ${
+                           serviceType === 'Shop' ? 'bg-white shadow-sm' : ''
+                         }`}
+                       >
+                         <Text className={`text-xs font-black uppercase tracking-wider ${
+                           serviceType === 'Shop' ? 'text-slate-900' : 'text-slate-400'
+                         }`}>
+                           Shop Service
+                         </Text>
+                       </TouchableOpacity>
+
+                       <TouchableOpacity
+                         onPress={() => setServiceType('Home')}
+                         className={`flex-1 py-3.5 rounded-xl items-center justify-center ${
+                           serviceType === 'Home' ? 'bg-white shadow-sm' : ''
+                         }`}
+                       >
+                         <Text className={`text-xs font-black uppercase tracking-wider ${
+                           serviceType === 'Home' ? 'text-slate-900' : 'text-slate-400'
+                         }`}>
+                           Home Doorstep
+                         </Text>
+                       </TouchableOpacity>
+                     </View>
+                   </View>
+                 )}
+
+                 {/* Home address form if serviceType is Home */}
+                 {serviceType === 'Home' && (
+                   <View className="mb-8 bg-slate-50 border border-slate-100 rounded-[28px] p-6">
+                     <Text className="text-xs font-black text-slate-900 uppercase tracking-tight mb-4">Doorstep Location</Text>
+                     
+                     <View className="mb-4">
+                       <Text className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Street Address</Text>
+                       <TextInput
+                         value={homeAddress.address}
+                         onChangeText={(text) => setHomeAddress(prev => ({ ...prev, address: text }))}
+                         placeholder="Flat / House No, Street name"
+                         className="w-full bg-white border border-slate-100 h-12 rounded-xl px-4 text-xs text-slate-900 font-bold"
+                       />
+                     </View>
+
+                     <View>
+                       <Text className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1.5 ml-1">City</Text>
+                       <TextInput
+                         value={homeAddress.city}
+                         onChangeText={(text) => setHomeAddress(prev => ({ ...prev, city: text }))}
+                         placeholder="e.g. Pune"
+                         className="w-full bg-white border border-slate-100 h-12 rounded-xl px-4 text-xs text-slate-900 font-bold"
+                       />
+                     </View>
+                   </View>
+                 )}
+
                  <Text className="text-sm font-black text-slate-900 uppercase tracking-tight mb-6">Choose Service</Text>
                  <View className="gap-3">
                     {services.length > 0 ? services.map((s: any) => (
@@ -327,29 +472,95 @@ export default function BookServiceScreen() {
 
             {currentStep === 3 && (
               <View className="flex-1">
-                 <Text className="text-sm font-black text-slate-900 uppercase tracking-tight mb-6">Select Schedule</Text>
-                 <View className="flex-row flex-wrap justify-between gap-y-4">
+                 <Text className="text-sm font-black text-slate-900 uppercase tracking-tight mb-4">Select Date</Text>
+                 <ScrollView 
+                   horizontal 
+                   showsHorizontalScrollIndicator={false} 
+                   className="mb-8"
+                   contentContainerStyle={{ gap: 12, paddingBottom: 4 }}
+                 >
+                   {getNext7Days().map((day) => {
+                     const isActive = selectedDate === day.dateStr;
+                     return (
+                       <TouchableOpacity
+                         key={day.dateStr}
+                         onPress={() => handleDateSelect(day.dateStr)}
+                         className={`w-16 py-4 items-center rounded-2xl border-2 ${
+                           isActive ? 'bg-slate-900 border-slate-900' : 'bg-slate-50 border-slate-100'
+                         }`}
+                       >
+                         <Text className={`text-[9px] font-black uppercase tracking-wider ${isActive ? 'text-white/60' : 'text-slate-400'}`}>
+                           {day.dayName}
+                         </Text>
+                         <Text className={`text-lg font-black mt-1 ${isActive ? 'text-white' : 'text-slate-800'}`}>
+                           {day.dayNum}
+                         </Text>
+                         <Text className={`text-[8px] font-bold uppercase tracking-widest mt-1 ${isActive ? 'text-white/65' : 'text-slate-400'}`}>
+                           {day.month}
+                         </Text>
+                       </TouchableOpacity>
+                     );
+                   })}
+                 </ScrollView>
+
+                 <Text className="text-sm font-black text-slate-900 uppercase tracking-tight mb-6">Select Time Slot</Text>
+                 <View className="flex-row flex-wrap justify-between gap-y-4 mb-8">
                    {slots.length > 0 ? slots.map((s: any) => {
                      const isFull = s.currentBookings >= s.maxBookings;
+                     const isPassed = isSlotPassed(s.startTime, selectedDate);
+                     const isDisabled = isFull || isPassed;
+                     
                      return (
                        <TouchableOpacity 
                           key={s._id} 
-                          onPress={() => !isFull && setBookingData({...bookingData, slot: s.startTime})} 
-                          disabled={isFull}
+                          onPress={() => !isDisabled && setBookingData({...bookingData, slot: s.startTime})} 
+                          disabled={isDisabled}
                           className={`w-[48%] py-5 rounded-[20px] items-center border-2 ${
                             bookingData.slot === s.startTime ? 'bg-slate-900 border-slate-900' : 
-                            isFull ? 'bg-slate-100 border-slate-100 opacity-40' : 'bg-slate-50 border-slate-50'
+                            isDisabled ? 'bg-slate-100 border-slate-100 opacity-40' : 'bg-slate-50 border-slate-50'
                           }`}
                         >
-                          <Text className={`text-xs font-black tracking-widest ${bookingData.slot === s.startTime ? 'text-white' : isFull ? 'text-slate-300' : 'text-slate-600'}`}>
+                          <Text className={`text-xs font-black tracking-widest ${bookingData.slot === s.startTime ? 'text-white' : isDisabled ? 'text-slate-300' : 'text-slate-600'}`}>
                             {s.startTime}
                           </Text>
                           {isFull && <Text className="text-[7px] font-black text-slate-400 uppercase mt-1">Full</Text>}
+                          {isPassed && !isFull && <Text className="text-[7px] font-black text-slate-400 uppercase mt-1">Passed</Text>}
                        </TouchableOpacity>
                      );
                    }) : (
                      <Text className="text-slate-400 font-bold italic text-xs text-center w-full py-10">No available slots for today.</Text>
                    )}
+                 </View>
+
+                 <Text className="text-sm font-black text-slate-900 uppercase tracking-tight mb-6">Payment Method</Text>
+                 <View className="flex-row justify-between gap-4">
+                   <TouchableOpacity
+                     onPress={() => setPaymentMode('Online')}
+                     className={`flex-1 p-5 rounded-[24px] border-2 items-center ${
+                       paymentMode === 'Online' ? 'border-blue-600 bg-blue-50/20' : 'border-slate-50 bg-slate-50'
+                     }`}
+                   >
+                     <Text className={`text-xs font-black uppercase tracking-wider ${paymentMode === 'Online' ? 'text-blue-600' : 'text-slate-500'}`}>
+                       Pay Online
+                     </Text>
+                     <Text className="text-[8px] font-bold text-slate-400 uppercase tracking-widest mt-1 text-center">
+                       Razorpay Gateway
+                     </Text>
+                   </TouchableOpacity>
+
+                   <TouchableOpacity
+                     onPress={() => setPaymentMode('Cash')}
+                     className={`flex-1 p-5 rounded-[24px] border-2 items-center ${
+                       paymentMode === 'Cash' ? 'border-blue-600 bg-blue-50/20' : 'border-slate-50 bg-slate-50'
+                     }`}
+                   >
+                     <Text className={`text-xs font-black uppercase tracking-wider ${paymentMode === 'Cash' ? 'text-blue-600' : 'text-slate-500'}`}>
+                       Pay Cash
+                     </Text>
+                     <Text className="text-[8px] font-bold text-slate-400 uppercase tracking-widest mt-1 text-center">
+                       After Service
+                     </Text>
+                   </TouchableOpacity>
                  </View>
               </View>
             )}
@@ -391,7 +602,7 @@ export default function BookServiceScreen() {
                    ) : (
                      <>
                         <Text className="text-white text-[11px] font-black uppercase tracking-widest">
-                          {currentStep === 3 ? 'Confirm & Pay' : 'Next Step'}
+                          {currentStep === 3 ? (paymentMode === 'Cash' ? 'Confirm & Book' : 'Confirm & Pay') : 'Next Step'}
                         </Text>
                         <ChevronRight size={18} color="white" />
                      </>

@@ -75,6 +75,12 @@ const authSlice = createSlice({
       AsyncStorage.removeItem('token');
       AsyncStorage.removeItem('user');
     },
+    switchRole: (state) => {
+      if (state.user) {
+        state.user.role = state.user.role === 'customer' ? 'vendor' : 'customer';
+        AsyncStorage.setItem('user', JSON.stringify(state.user));
+      }
+    },
     clearError: (state) => {
       state.error = null;
     },
@@ -103,5 +109,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { logout, clearError } = authSlice.actions;
+export const { logout, switchRole, clearError } = authSlice.actions;
 export default authSlice.reducer;

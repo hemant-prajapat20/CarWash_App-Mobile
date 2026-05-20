@@ -3,8 +3,8 @@ import { View, Text, FlatList, ActivityIndicator, TouchableOpacity, RefreshContr
 import { Calendar, Clock, MapPin, ChevronRight, Package, Menu, Search, AlertCircle, Printer } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import api from '../../services/api';
-import { useNavigation, useRouter } from 'expo-router';
-import { DrawerActions } from '@react-navigation/native';
+import { useRouter } from 'expo-router';
+import { DrawerActions, useNavigation } from '@react-navigation/native';
 import { HeaderNotificationIcon } from '../../components/HeaderNotificationIcon';
 
 export default function MyBookings() {
@@ -77,7 +77,8 @@ export default function MyBookings() {
             </Text>
           </View>
         </View>
-        <View className="flex-row items-center gap-4">
+
+        <View className="flex-row items-center gap-4 mb-4">
           <View className="w-10 h-10 bg-white rounded-xl items-center justify-center shadow-sm">
              <Clock size={18} color="#2563eb" />
           </View>
@@ -86,6 +87,18 @@ export default function MyBookings() {
             <Text className="text-sm font-bold text-slate-700">{item.slot?.time || 'Flexible'}</Text>
           </View>
         </View>
+
+        {item.serviceType === 'Home' && item.homeAddress && (
+          <View className="flex-row items-start gap-4 mt-2 mb-2 p-3 bg-amber-50 rounded-2xl border border-amber-100">
+            <View className="w-8 h-8 bg-amber-100/50 rounded-lg items-center justify-center shadow-sm shrink-0">
+               <MapPin size={14} color="#d97706" />
+            </View>
+            <View className="flex-1">
+              <Text className="text-[8px] font-black text-amber-600/60 uppercase tracking-widest">Home Service Address</Text>
+              <Text className="text-xs font-bold text-amber-900 mt-0.5">{item.homeAddress.address}, {item.homeAddress.city}</Text>
+            </View>
+          </View>
+        )}
       </View>
 
       <View className="flex-row justify-between items-center pt-5 border-t border-slate-50">
@@ -95,7 +108,14 @@ export default function MyBookings() {
            </View>
            <View>
              <Text className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Total Pay</Text>
-             <Text className="text-lg font-black text-slate-900 tracking-tighter">₹{item.totalAmount || '0'}</Text>
+             <View className="flex-row items-baseline gap-2">
+               <Text className="text-lg font-black text-slate-900 tracking-tighter">₹{item.totalAmount || '0'}</Text>
+               <View className={`px-2 py-0.5 rounded ${item.paymentMode === 'Cash' ? 'bg-amber-100' : 'bg-emerald-100'}`}>
+                 <Text className={`text-[8px] font-black uppercase tracking-wider ${item.paymentMode === 'Cash' ? 'text-amber-700' : 'text-emerald-700'}`}>
+                   {item.paymentMode || 'Online'}
+                 </Text>
+               </View>
+             </View>
            </View>
         </View>
         
@@ -154,7 +174,7 @@ export default function MyBookings() {
                     Your scheduled car care services will appear here once you place an order.
                  </Text>
                  <TouchableOpacity 
-                   onPress={() => navigation.navigate('search' as never)}
+                   onPress={() => router.replace('/(customer)/search')}
                    className="mt-8 bg-blue-600 px-6 py-3 rounded-2xl shadow-lg shadow-blue-200"
                  >
                     <Text className="text-white font-black text-[10px] uppercase tracking-widest">Find Centers</Text>

@@ -6,8 +6,8 @@ import { AppDispatch, RootState } from '../../store';
 import { fetchNotifications, markAllRead } from '../../store/notificationSlice';
 import { CheckCircle2, Bell, ChevronLeft, Menu } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useNavigation, useRouter } from 'expo-router';
-import { DrawerActions } from '@react-navigation/native';
+import { useRouter } from 'expo-router';
+import { DrawerActions, useNavigation } from '@react-navigation/native';
 
 export default function NotificationsScreen() {
   const dispatch = useDispatch<AppDispatch>();

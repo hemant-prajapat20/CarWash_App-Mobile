@@ -33,9 +33,8 @@ export const HeaderNotificationIcon: React.FC<{ role: 'customer' | 'vendor' }> =
   }, [unreadCount]);
 
   useEffect(() => {
-    dispatch(fetchUnreadCount());
-    
     if (user && user._id) {
+      dispatch(fetchUnreadCount());
       socketService.connect(user._id);
       
       socketService.onNotification((notification) => {

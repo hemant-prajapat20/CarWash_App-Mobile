@@ -3,8 +3,8 @@ import { View, Text, FlatList, TextInput, TouchableOpacity, Image, ActivityIndic
 import { Search, MapPin, Star, ChevronRight, Waves, Menu, Clock, ShieldCheck, Briefcase } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import api from '../../services/api';
-import { useRouter, useNavigation } from 'expo-router';
-import { DrawerActions } from '@react-navigation/native';
+import { useRouter } from 'expo-router';
+import { DrawerActions, useNavigation } from '@react-navigation/native';
 import { HeaderNotificationIcon } from '../../components/HeaderNotificationIcon';
 
 export default function VendorSearch() {

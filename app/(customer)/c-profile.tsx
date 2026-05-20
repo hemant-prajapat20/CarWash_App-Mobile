@@ -5,23 +5,25 @@ import {
 } from 'react-native';
 import { 
   User, Camera, Car, Trash2, Plus, ShieldCheck, 
-  Mail, Phone, X, Save, Menu, ChevronRight 
+  Mail, Phone, X, Save, Menu, ChevronRight, MapPin 
 } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
 import api from '../../services/api';
-import { useNavigation } from 'expo-router';
-import { DrawerActions } from '@react-navigation/native';
+import { DrawerActions, useNavigation } from '@react-navigation/native';
 import { HeaderNotificationIcon } from '../../components/HeaderNotificationIcon';
 
 export default function CustomerProfile() {
   const { user } = useSelector((state: any) => state.auth);
   const navigation = useNavigation();
   const [vehicles, setVehicles] = useState<any[]>([]);
+  const [addresses, setAddresses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isAddressModalOpen, setIsAddressModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmittingAddress, setIsSubmittingAddress] = useState(false);
 
   const [newVehicle, setNewVehicle] = useState({
     make: '',
@@ -29,12 +31,22 @@ export default function CustomerProfile() {
     plateNumber: ''
   });
 
-  const fetchVehicles = async () => {
+  const [newAddress, setNewAddress] = useState({
+    label: '',
+    address: '',
+    city: ''
+  });
+
+  const fetchProfileData = async () => {
     try {
-      const res = await api.get('/customer/vehicles');
-      if (res.data.success) setVehicles(res.data.data);
+      const [vehRes, addrRes] = await Promise.all([
+        api.get('/customer/vehicles'),
+        api.get('/customer/addresses')
+      ]);
+      if (vehRes.data.success) setVehicles(vehRes.data.data);
+      if (addrRes.data.success) setAddresses(addrRes.data.data);
     } catch (err) {
-      console.error('Fetch vehicles failed');
+      console.error('Fetch profile data failed', err);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -42,12 +54,12 @@ export default function CustomerProfile() {
   };
 
   useEffect(() => {
-    fetchVehicles();
+    fetchProfileData();
   }, []);
 
   const onRefresh = () => {
     setRefreshing(true);
-    fetchVehicles();
+    fetchProfileData();
   };
 
   const handleAddVehicle = async () => {
@@ -93,11 +105,58 @@ export default function CustomerProfile() {
     );
   };
 
+  const handleAddAddress = async () => {
+    if (!newAddress.label || !newAddress.address || !newAddress.city) {
+      Alert.alert('Validation Error', 'All address fields are required.');
+      return;
+    }
+
+    setIsSubmittingAddress(true);
+    try {
+      const res = await api.post('/customer/addresses', newAddress);
+      if (res.data.success) {
+        setAddresses(res.data.data);
+        setIsAddressModalOpen(false);
+        setNewAddress({ label: '', address: '', city: '' });
+        Alert.alert('Success', 'Address added successfully!');
+      }
+    } catch (err) {
+      Alert.alert('Error', 'Failed to add address');
+    } finally {
+      setIsSubmittingAddress(false);
+    }
+  };
+
+  const handleDeleteAddress = (id: string) => {
+    Alert.alert(
+      'Remove Address',
+      'Are you sure you want to remove this address?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { 
+          text: 'Remove', 
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              const res = await api.delete(`/customer/addresses/${id}`);
+              if (res.data.success) {
+                setAddresses(res.data.data);
+                Alert.alert('Success', 'Address removed successfully!');
+              }
+            } catch (err) {
+              Alert.alert('Error', 'Failed to remove address');
+            }
+          }
+        }
+      ]
+    );
+  };
+
   if (loading && !refreshing) {
     return (
       <View className="flex-1 items-center justify-center bg-slate-50">
         <ActivityIndicator color="#2563eb" size="large" />
-        <Text className="text-slate-400 text-[10px] font-black uppercase tracking-widest mt-4">Syncing Garage...</Text>
+        <Text className="text-slate-400 text-[10px] font-black uppercase tracking-widest mt-4">Syncing Profile...</Text>
       </View>
     );
   }
@@ -210,6 +269,49 @@ export default function CustomerProfile() {
              </View>
           </View>
 
+          {/* Saved Addresses Card */}
+          <View className="bg-white border border-slate-100 rounded-[40px] p-8 shadow-sm mt-6">
+             <View className="flex-row items-center justify-between mb-8">
+                <View>
+                   <Text className="text-sm font-black text-slate-900 uppercase tracking-tight">Saved Addresses</Text>
+                   <Text className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">For Home Doorstep Service</Text>
+                </View>
+                <View className="bg-emerald-50 px-3 py-1 rounded-xl border border-emerald-100">
+                   <Text className="text-[9px] font-black text-emerald-600 uppercase tracking-widest">{addresses.length} Saved</Text>
+                </View>
+             </View>
+             
+             <View className="gap-4">
+                {addresses.map((a: any) => (
+                  <View key={a._id} className="p-5 bg-slate-50 rounded-[28px] border border-slate-100 flex-row items-center justify-between">
+                    <View className="flex-row items-center gap-4 flex-1 pr-2">
+                      <View className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-sm">
+                        <MapPin size={22} color="#10b981" />
+                      </View>
+                      <View className="flex-1">
+                        <Text className="text-[14px] font-black text-slate-900">{a.label}</Text>
+                        <Text className="text-[11px] font-bold text-slate-500 mt-1" numberOfLines={2}>{a.address}, {a.city}</Text>
+                      </View>
+                    </View>
+                    <TouchableOpacity 
+                      onPress={() => handleDeleteAddress(a._id)}
+                      className="w-9 h-9 bg-rose-50 items-center justify-center rounded-xl"
+                    >
+                      <Trash2 size={16} color="#f43f5e" />
+                    </TouchableOpacity>
+                  </View>
+                ))}
+                
+                <TouchableOpacity 
+                  onPress={() => setIsAddressModalOpen(true)}
+                  className="p-6 border-2 border-dashed border-slate-200 rounded-[28px] flex-row items-center justify-center gap-3 mt-2"
+                >
+                  <Plus size={20} color="#94a3b8" />
+                  <Text className="text-[10px] font-black uppercase tracking-widest text-slate-400">Add New Address</Text>
+                </TouchableOpacity>
+             </View>
+          </View>
+
           <TouchableOpacity className="w-full mt-8 py-5 bg-slate-900 rounded-[24px] items-center shadow-lg shadow-slate-200">
              <Text className="text-white font-black text-xs uppercase tracking-widest">Sign Out Account</Text>
           </TouchableOpacity>
@@ -272,6 +374,68 @@ export default function CustomerProfile() {
                 <>
                   <Save size={20} color="white" />
                   <Text className="text-white font-black text-xs uppercase tracking-widest">Save to Garage</Text>
+                </>
+              )}
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Add Address Modal */}
+      <Modal visible={isAddressModalOpen} animationType="slide" transparent={true}>
+        <View className="flex-1 bg-black/50 justify-end">
+          <View className="bg-white rounded-t-[40px] px-8 pt-10 pb-12 shadow-2xl h-[70%]">
+            <View className="flex-row justify-between items-center mb-10">
+              <View>
+                <Text className="text-2xl font-black text-slate-900">Add Address</Text>
+                <Text className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Save location for doorstep wash</Text>
+              </View>
+              <TouchableOpacity onPress={() => setIsAddressModalOpen(false)} className="p-3 bg-slate-50 rounded-2xl">
+                <X size={20} color="#0f172a" />
+              </TouchableOpacity>
+            </View>
+
+            <View className="mb-6">
+              <Text className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1">Label (e.g. Home, Office)</Text>
+              <TextInput
+                value={newAddress.label}
+                onChangeText={(text) => setNewAddress({...newAddress, label: text})}
+                placeholder="e.g. Home"
+                className="w-full bg-slate-50 border border-slate-100 h-14 rounded-2xl px-5 text-slate-900 font-bold"
+              />
+            </View>
+
+            <View className="mb-6">
+              <Text className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1">Street Address</Text>
+              <TextInput
+                value={newAddress.address}
+                onChangeText={(text) => setNewAddress({...newAddress, address: text})}
+                placeholder="Flat / House No, Street name"
+                className="w-full bg-slate-50 border border-slate-100 h-14 rounded-2xl px-5 text-slate-900 font-bold"
+              />
+            </View>
+
+            <View className="mb-10">
+              <Text className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1">City</Text>
+              <TextInput
+                value={newAddress.city}
+                onChangeText={(text) => setNewAddress({...newAddress, city: text})}
+                placeholder="e.g. Pune"
+                className="w-full bg-slate-50 border border-slate-100 h-14 rounded-2xl px-5 text-slate-900 font-bold"
+              />
+            </View>
+
+            <TouchableOpacity
+              onPress={handleAddAddress}
+              disabled={isSubmittingAddress}
+              className={`w-full h-16 rounded-[24px] flex-row items-center justify-center gap-3 shadow-lg ${isSubmittingAddress ? 'bg-slate-400' : 'bg-emerald-600 shadow-emerald-200'}`}
+            >
+              {isSubmittingAddress ? (
+                <ActivityIndicator color="white" />
+              ) : (
+                <>
+                  <Save size={20} color="white" />
+                  <Text className="text-white font-black text-xs uppercase tracking-widest">Save Address</Text>
                 </>
               )}
             </TouchableOpacity>

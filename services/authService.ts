@@ -1,14 +1,14 @@
-import api, { setAuthToken } from './api';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import api from './api';
 
 /**
  * Authentication Service
- * Resolves module './api' via root tsconfig.json
  */
 export const authService = {
   async login(credentials: any) {
     const response = await api.post('/auth/login', credentials);
     if (response.data.success && response.data.data.token) {
-      setAuthToken(response.data.data.token);
+      await AsyncStorage.setItem('token', response.data.data.token);
     }
     return response.data;
   },
@@ -16,7 +16,7 @@ export const authService = {
   async signup(userData: any) {
     const response = await api.post('/auth/signup', userData);
     if (response.data.success && response.data.data.token) {
-      setAuthToken(response.data.data.token);
+      await AsyncStorage.setItem('token', response.data.data.token);
     }
     return response.data;
   },
@@ -28,14 +28,15 @@ export const authService = {
 
   async logout() {
     const response = await api.post('/auth/logout');
-    setAuthToken(null);
+    await AsyncStorage.removeItem('token');
+    await AsyncStorage.removeItem('user');
     return response.data;
   },
 
   async adminLogin(secretKey: string) {
     const response = await api.post('/auth/admin-login', { secretKey });
     if (response.data.success && response.data.data.token) {
-      setAuthToken(response.data.data.token);
+      await AsyncStorage.setItem('token', response.data.data.token);
     }
     return response.data;
   }

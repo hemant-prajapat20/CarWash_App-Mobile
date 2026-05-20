@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import { 
   Calendar, CheckCircle2, XCircle, PlayCircle, 
-  Filter, Search, Clock, ChevronRight, AlertCircle, Menu
+  Filter, Search, Clock, ChevronRight, AlertCircle, Menu, MapPin
 } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import api from '../../services/api';
@@ -127,6 +127,11 @@ export default function VendorBookings() {
                   <View className="items-end shrink-0">
                     <StatusBadge status={booking.status} />
                     <Text className="text-lg font-black text-slate-900 mt-2">₹{booking.totalAmount}</Text>
+                    <View className={`px-2 py-0.5 mt-1 rounded ${booking.paymentMode === 'Cash' ? 'bg-amber-100' : 'bg-emerald-100'}`}>
+                      <Text className={`text-[8px] font-black uppercase tracking-wider ${booking.paymentMode === 'Cash' ? 'text-amber-700' : 'text-emerald-700'}`}>
+                        {booking.paymentMode || 'Online'}
+                      </Text>
+                    </View>
                   </View>
                 </View>
 
@@ -139,6 +144,18 @@ export default function VendorBookings() {
                       {new Date(booking.slot?.date || new Date()).toLocaleDateString('en-US', { month: 'short', day: '2-digit' })} at {booking.slot?.time || 'N/A'}
                     </Text>
                   </View>
+                  
+                  {booking.serviceType === 'Home' && booking.homeAddress && (
+                    <View className="flex-row items-center gap-3">
+                      <View className="w-7 h-7 bg-amber-50 rounded-lg items-center justify-center">
+                         <MapPin size={14} color="#d97706" />
+                      </View>
+                      <Text className="text-xs font-bold text-amber-700" numberOfLines={2}>
+                        Doorstep: {booking.homeAddress.address}, {booking.homeAddress.city}
+                      </Text>
+                    </View>
+                  )}
+
                   {booking.vehicle && (
                     <View className="flex-row items-center gap-3">
                       <View className="w-7 h-7 bg-blue-50 rounded-lg items-center justify-center">

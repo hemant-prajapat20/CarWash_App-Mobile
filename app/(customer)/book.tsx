@@ -3,13 +3,12 @@ import {
   View, Text, TouchableOpacity, ActivityIndicator, 
   ScrollView, RefreshControl, Modal, TextInput, Alert, NativeModules 
 } from 'react-native';
-import { useLocalSearchParams, useRouter, useNavigation } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { 
   Car, Package, Clock, ShieldCheck, ChevronRight, 
-  CheckCircle2, Menu, Calendar, ChevronLeft, MapPin, Plus, X, Save
+  CheckCircle2, Menu, Calendar, ChevronLeft, MapPin, Plus, X, Save, Trash2
 } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { DrawerActions } from '@react-navigation/native';
 import * as WebBrowser from 'expo-web-browser';
 import api from '../../services/api';
 import { useSelector } from 'react-redux';
@@ -21,13 +20,13 @@ export default function BookServiceScreen() {
   const { user } = useSelector((state: any) => state.auth);
   const params = useLocalSearchParams();
   const router = useRouter();
-  const navigation = useNavigation();
   const vendorId = params.vendor;
   
   const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(true);
   const [vendorData, setVendorData] = useState<any>(null);
   const [customerVehicles, setCustomerVehicles] = useState<any[]>([]);
+  const [customerAddresses, setCustomerAddresses] = useState<any[]>([]);
   const [bookingData, setBookingData] = useState({
     vehicle: null as any,
     service: null as any,
@@ -48,16 +47,21 @@ export default function BookServiceScreen() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      // Fetch Detailed Vendor Info dynamically using selected date
-      const vRes = await api.get(`/customer/vendors/${vendorId}?date=${selectedDate}`);
+      // Fetch Detailed Vendor Info, Customer Vehicles, and Saved Addresses in parallel
+      const [vRes, cRes, aRes] = await Promise.all([
+        api.get(`/customer/vendors/${vendorId}?date=${selectedDate}`),
+        api.get('/customer/vehicles'),
+        api.get('/customer/addresses')
+      ]);
+      
       if (vRes.data.success) {
         setVendorData(vRes.data.data);
       }
-
-      // Fetch Customer Vehicles
-      const cRes = await api.get('/customer/vehicles');
       if (cRes.data.success) {
         setCustomerVehicles(cRes.data.data);
+      }
+      if (aRes.data.success) {
+        setCustomerAddresses(aRes.data.data);
       }
     } catch (err) {
       console.error('Failed to fetch booking context', err);
@@ -110,6 +114,47 @@ export default function BookServiceScreen() {
     } finally {
       setIsSubmittingVehicle(false);
     }
+  };
+
+  const fetchAddresses = async () => {
+    try {
+      const res = await api.get('/customer/addresses');
+      if (res.data.success) {
+        setCustomerAddresses(res.data.data);
+      }
+    } catch (err) {
+      console.error('Failed to fetch addresses', err);
+    }
+  };
+
+  const handleDeleteAddress = (id: string) => {
+    Alert.alert(
+      'Remove Address',
+      'Are you sure you want to remove this address?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { 
+          text: 'Remove', 
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              const res = await api.delete(`/customer/addresses/${id}`);
+              if (res.data.success) {
+                // If the deleted address is currently selected, clear homeAddress state
+                const deleted = customerAddresses.find(a => a._id === id);
+                if (deleted && homeAddress.address === deleted.address && homeAddress.city === deleted.city) {
+                  setHomeAddress({ address: '', city: '' });
+                }
+                fetchAddresses();
+                Alert.alert('Success', 'Address removed successfully!');
+              }
+            } catch (err) {
+              Alert.alert('Error', 'Failed to remove address');
+            }
+          }
+        }
+      ]
+    );
   };
 
   const handleFinalBooking = async () => {
@@ -293,11 +338,11 @@ export default function BookServiceScreen() {
           <TouchableOpacity 
             onPress={() => {
               if (currentStep > 1 && currentStep < 4) setCurrentStep(prev => prev - 1);
-              else navigation.dispatch(DrawerActions.openDrawer());
+              else router.back();
             }}
             className="w-10 h-10 bg-slate-50 items-center justify-center rounded-xl"
           >
-            {currentStep > 1 && currentStep < 4 ? <ChevronLeft size={22} color="#0f172a" /> : <Menu size={22} color="#0f172a" />}
+            <ChevronLeft size={22} color="#0f172a" />
           </TouchableOpacity>
           <View>
             <Text className="text-xl font-black text-slate-900 tracking-tighter">Reservation</Text>
@@ -419,27 +464,74 @@ export default function BookServiceScreen() {
 
                  {/* Home address form if serviceType is Home */}
                  {serviceType === 'Home' && (
-                   <View className="mb-8 bg-slate-50 border border-slate-100 rounded-[28px] p-6">
-                     <Text className="text-xs font-black text-slate-900 uppercase tracking-tight mb-4">Doorstep Location</Text>
-                     
-                     <View className="mb-4">
-                       <Text className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Street Address</Text>
-                       <TextInput
-                         value={homeAddress.address}
-                         onChangeText={(text) => setHomeAddress(prev => ({ ...prev, address: text }))}
-                         placeholder="Flat / House No, Street name"
-                         className="w-full bg-white border border-slate-100 h-12 rounded-xl px-4 text-xs text-slate-900 font-bold"
-                       />
-                     </View>
+                   <View className="mb-8 gap-4">
+                     {customerAddresses.length > 0 && (
+                       <View className="bg-white border border-slate-100 rounded-[28px] p-6 shadow-sm">
+                         <Text className="text-xs font-black text-slate-900 uppercase tracking-tight mb-4">Select Saved Address</Text>
+                         <ScrollView 
+                           horizontal 
+                           showsHorizontalScrollIndicator={false}
+                           contentContainerStyle={{ gap: 12, paddingBottom: 4 }}
+                           className="flex-row"
+                         >
+                           {customerAddresses.map((a: any) => {
+                             const isSelected = homeAddress.address === a.address && homeAddress.city === a.city;
+                             return (
+                               <TouchableOpacity
+                                 key={a._id}
+                                 onPress={() => setHomeAddress({ address: a.address, city: a.city })}
+                                 className={`p-4 rounded-2xl border-2 min-w-[200px] flex-row justify-between items-center ${
+                                   isSelected 
+                                     ? 'border-emerald-600 bg-emerald-50/20' 
+                                     : 'border-slate-100 bg-slate-50'
+                                 }`}
+                               >
+                                 <View className="flex-1 pr-2">
+                                   <Text className="text-[12px] font-black text-slate-900">{a.label}</Text>
+                                   <Text className="text-[10px] font-bold text-slate-500 mt-1" numberOfLines={1}>
+                                     {a.address}, {a.city}
+                                   </Text>
+                                 </View>
+                                 <TouchableOpacity 
+                                   onPress={(e) => {
+                                     e.stopPropagation();
+                                     handleDeleteAddress(a._id);
+                                   }}
+                                   className="w-7 h-7 bg-rose-50 items-center justify-center rounded-lg ml-2"
+                                 >
+                                   <Trash2 size={12} color="#f43f5e" />
+                                 </TouchableOpacity>
+                               </TouchableOpacity>
+                             );
+                           })}
+                         </ScrollView>
+                       </View>
+                     )}
 
-                     <View>
-                       <Text className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1.5 ml-1">City</Text>
-                       <TextInput
-                         value={homeAddress.city}
-                         onChangeText={(text) => setHomeAddress(prev => ({ ...prev, city: text }))}
-                         placeholder="e.g. Pune"
-                         className="w-full bg-white border border-slate-100 h-12 rounded-xl px-4 text-xs text-slate-900 font-bold"
-                       />
+                     <View className="bg-slate-50 border border-slate-100 rounded-[28px] p-6">
+                       <Text className="text-xs font-black text-slate-900 uppercase tracking-tight mb-4">
+                         {customerAddresses.length > 0 ? 'Or Enter Custom Address' : 'Doorstep Location'}
+                       </Text>
+                       
+                       <View className="mb-4">
+                         <Text className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Street Address</Text>
+                         <TextInput
+                           value={homeAddress.address}
+                           onChangeText={(text) => setHomeAddress(prev => ({ ...prev, address: text }))}
+                           placeholder="Flat / House No, Street name"
+                           className="w-full bg-white border border-slate-100 h-12 rounded-xl px-4 text-xs text-slate-900 font-bold"
+                         />
+                       </View>
+
+                       <View>
+                         <Text className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1.5 ml-1">City</Text>
+                         <TextInput
+                           value={homeAddress.city}
+                           onChangeText={(text) => setHomeAddress(prev => ({ ...prev, city: text }))}
+                           placeholder="e.g. Pune"
+                           className="w-full bg-white border border-slate-100 h-12 rounded-xl px-4 text-xs text-slate-900 font-bold"
+                         />
+                       </View>
                      </View>
                    </View>
                  )}

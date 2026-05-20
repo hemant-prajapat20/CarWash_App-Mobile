@@ -4,7 +4,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { useDispatch } from 'react-redux';
 import { logout } from '../../store/authSlice';
 import { router } from 'expo-router';
-import { Waves, LayoutDashboard, Inbox, Clock, Package, Users, Contact, Receipt, BarChart3, Bell, User, LogOut } from 'lucide-react-native';
+import { Waves, LayoutDashboard, Inbox, Clock, Package, Users, Contact, Receipt, BarChart3, Bell, User, LogOut, CreditCard, QrCode } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { HeaderNotificationIcon } from '../../components/HeaderNotificationIcon';
 
@@ -77,6 +77,14 @@ export default function VendorLayout() {
       <Drawer.Screen 
         name="services" 
         options={{ title: 'Services & Packages', drawerIcon: ({ color }) => <Package size={22} color={color} /> }} 
+      />
+      <Drawer.Screen 
+        name="plans" 
+        options={{ title: 'Prepaid Plans', drawerIcon: ({ color }) => <CreditCard size={22} color={color} /> }} 
+      />
+      <Drawer.Screen 
+        name="scan" 
+        options={{ title: 'Scan Plan QR', drawerIcon: ({ color }) => <QrCode size={22} color={color} /> }} 
       />
       <Drawer.Screen 
         name="workers" 

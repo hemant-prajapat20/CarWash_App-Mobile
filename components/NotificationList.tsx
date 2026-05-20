@@ -5,10 +5,12 @@ import { AppDispatch, RootState } from '../store';
 import { fetchNotifications, markRead, removeNotification, setRefreshing } from '../store/notificationSlice';
 import { Ionicons } from '@expo/vector-icons';
 import { formatDistanceToNow } from 'date-fns';
-import { Bell, Trash2, Check, AlertTriangle, CheckCircle2, Info, XCircle } from 'lucide-react-native';
+import { Bell, Trash2, Check, AlertTriangle, CheckCircle2, Info, XCircle, FileText } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
 
 export const NotificationList: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
+  const router = useRouter();
   const { notifications, loading, refreshing } = useSelector((state: RootState) => state.notifications);
 
   const onRefresh = useCallback(() => {
@@ -54,22 +56,31 @@ export const NotificationList: React.FC = () => {
             {item.message}
           </Text>
           
-          <View className="flex-row items-center gap-4">
+          <View className="flex-row items-center flex-wrap gap-2.5">
+            {item.bookingId && (
+              <TouchableOpacity 
+                onPress={() => router.push(`/invoice/${item.bookingId}` as any)}
+                className="flex-row items-center gap-1 bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-950 shadow-sm"
+              >
+                <FileText size={12} color="white" />
+                <Text className="text-[9px] font-black text-white uppercase tracking-widest">Invoice</Text>
+              </TouchableOpacity>
+            )}
             {!item.isRead && (
               <TouchableOpacity 
                 onPress={() => dispatch(markRead(item._id))}
-                className="flex-row items-center gap-1.5 bg-blue-50 px-3 py-1.5 rounded-xl"
+                className="flex-row items-center gap-1 bg-blue-50 px-3 py-1.5 rounded-xl border border-blue-100/50"
               >
                 <Check size={12} color="#3b82f6" />
-                <Text className="text-[10px] font-black text-blue-600 uppercase tracking-widest">Mark Read</Text>
+                <Text className="text-[9px] font-black text-blue-600 uppercase tracking-widest">Mark Read</Text>
               </TouchableOpacity>
             )}
             <TouchableOpacity 
               onPress={() => dispatch(removeNotification(item._id))}
-              className="flex-row items-center gap-1.5 bg-rose-50 px-3 py-1.5 rounded-xl"
+              className="flex-row items-center gap-1 bg-rose-50 px-3 py-1.5 rounded-xl border border-rose-100/50"
             >
               <Trash2 size={12} color="#f43f5e" />
-              <Text className="text-[10px] font-black text-rose-600 uppercase tracking-widest">Delete</Text>
+              <Text className="text-[9px] font-black text-rose-600 uppercase tracking-widest">Delete</Text>
             </TouchableOpacity>
           </View>
         </View>

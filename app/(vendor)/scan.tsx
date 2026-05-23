@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Alert, Modal, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Alert, Modal, ScrollView , Image } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { QrCode, X, CheckCircle2, AlertTriangle, Play, Calendar, User, Car, ArrowLeft, Menu } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRouter } from 'expo-router';
 import { DrawerActions } from '@react-navigation/native';
 import api from '../../services/api';
+import { useSelector } from 'react-redux';
 import { HeaderNotificationIcon } from '../../components/HeaderNotificationIcon';
 
 export default function ScanPlanQR() {
-  const navigation = useNavigation();
+  const { user } = useSelector((state: any) => state.auth);
   const router = useRouter();
+  const navigation = useNavigation();
   const [permission, requestPermission] = useCameraPermissions();
   const [scanned, setScanned] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -263,13 +265,13 @@ export default function ScanPlanQR() {
             {/* Navigation Buttons */}
             <View className="flex-row gap-4 mt-6 justify-center">
               <TouchableOpacity
-                onPress={() => navigation.navigate('(vendor)/plans')}
+                onPress={() => router.push('/(vendor)/plans')}
                 className="flex-1 h-12 bg-blue-600 rounded-[24px] items-center justify-center shadow-lg"
               >
                 <Text className="text-white font-black text-xs uppercase tracking-widest">View Plans</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                onPress={() => navigation.navigate('(vendor)/profile')}
+                onPress={() => router.push('/(vendor)/profile')}
                 className="flex-1 h-12 bg-slate-900 rounded-[24px] items-center justify-center shadow-lg"
               >
                 <Text className="text-white font-black text-xs uppercase tracking-widest">Vendor Profile</Text>

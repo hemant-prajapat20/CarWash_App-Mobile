@@ -1,15 +1,17 @@
 import React, { useEffect } from 'react';
-import { View, Text, TouchableOpacity, Alert } from 'react-native';
-import { Stack, useNavigation } from 'expo-router';
+import { View, Text, TouchableOpacity, Alert , Image } from 'react-native';
+import { Stack, useNavigation, useRouter } from 'expo-router';
 import { NotificationList } from '../../components/NotificationList';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '../../store';
 import { fetchNotifications, markAllRead } from '../../store/notificationSlice';
-import { CheckCircle2, Bell, Menu } from 'lucide-react-native';
+import { CheckCircle2, Bell, Menu , User } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { DrawerActions } from '@react-navigation/native';
 
 export default function VendorNotificationsScreen() {
+  const { user } = useSelector((state: any) => state.auth);
+  const router = useRouter();
   const dispatch = useDispatch<AppDispatch>();
   const navigation = useNavigation();
   const { unreadCount } = useSelector((state: RootState) => state.notifications);

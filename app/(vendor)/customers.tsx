@@ -9,11 +9,14 @@ import {
 } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import api from '../../services/api';
-import { useNavigation } from 'expo-router';
+import { useRouter, useNavigation } from 'expo-router';
 import { DrawerActions } from '@react-navigation/native';
+import { useSelector } from 'react-redux';
 import { HeaderNotificationIcon } from '../../components/HeaderNotificationIcon';
 
 export default function VendorCustomers() {
+  const { user } = useSelector((state: any) => state.auth);
+  const router = useRouter();
   const navigation = useNavigation();
   const [customers, setCustomers] = useState<any[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -86,7 +89,36 @@ export default function VendorCustomers() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-blue-600" edges={['top']}>
+      {/* Top Navbar Matching Web */}
+      <View className="bg-blue-600 pt-2 pb-3 px-4 flex-row justify-between items-center z-10 shadow-sm shadow-blue-900/20">
+        <View className="flex-row items-center gap-3">
+          <TouchableOpacity 
+            onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
+            className="w-10 h-10 items-center justify-center rounded-xl bg-white/10"
+          >
+            <Menu size={20} color="#ffffff" />
+          </TouchableOpacity>
+          <View>
+            <Text className="text-lg font-black text-white tracking-tighter">Client Base</Text>
+            <Text className="text-[8px] font-bold text-blue-200 uppercase tracking-widest mt-0.5">Customer Management</Text>
+          </View>
+        </View>
+
+        <View className="flex-row items-center gap-3">
+          <HeaderNotificationIcon role="vendor" theme="dark" />
+          <TouchableOpacity onPress={() => router.push('/(vendor)/profile')} className="flex-row items-center gap-2">
+            <View className="w-9 h-9 bg-white/10 rounded-full items-center justify-center border border-white/20 overflow-hidden">
+               {user?.avatar ? (
+                 <Image source={{ uri: user.avatar }} className="w-full h-full" />
+               ) : (
+                 <User size={16} color="#ffffff" />
+               )}
+            </View>
+          </TouchableOpacity>
+        </View>
+      </View>
+
       <ScrollView 
         className="flex-1 bg-slate-50" 
         showsVerticalScrollIndicator={false}

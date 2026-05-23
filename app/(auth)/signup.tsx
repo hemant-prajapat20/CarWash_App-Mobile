@@ -48,23 +48,16 @@ export default function SignupScreen() {
       >
         {/* Top Dark Section */}
         <View className="px-8 pt-16 pb-8">
-          <TouchableOpacity 
-            onPress={() => router.replace('/')} 
-            className="w-10 h-10 bg-white/10 rounded-full items-center justify-center border border-white/10 mb-8"
-            activeOpacity={0.7}
-          >
-            <ArrowLeft size={18} color="#ffffff" />
-          </TouchableOpacity>
+          <View className="flex-row justify-between items-start mb-6">
+            <View className="flex-1 pr-4">
+              <Text className="text-3xl font-black text-white tracking-tight mb-2">Create Account</Text>
+              <Text className="text-slate-400 text-sm font-medium leading-relaxed">Join the Chakachak network today</Text>
+            </View>
 
-          <View className="flex-row items-center gap-4 mb-4">
             <View className="w-12 h-12 bg-blue-600 rounded-2xl items-center justify-center shadow-lg shadow-blue-500/30 border border-blue-400/30">
               <UserPlus color="white" size={24} />
             </View>
-            <View>
-              <Text className="text-3xl font-black text-white tracking-tight">Create Account</Text>
-            </View>
           </View>
-          <Text className="text-slate-400 text-sm font-medium">Join the Chakachak network today</Text>
         </View>
 
         {/* Bottom White Card */}
@@ -126,13 +119,21 @@ export default function SignupScreen() {
               </TouchableOpacity>
             </View>
 
-            <View className="mt-auto">
+            <View className="mt-auto gap-3">
               <Button 
-                title="Create My Account"
+                title="Create Secure Account"
                 onPress={handleSignup}
                 isLoading={isLoading}
                 icon={<UserPlus size={18} color="white" />}
               />
+              <TouchableOpacity 
+                onPress={() => router.replace('/')}
+                className="self-center py-3.5 px-6 bg-slate-100 rounded-xl flex-row items-center gap-2 border border-slate-200"
+                activeOpacity={0.7}
+              >
+                <ArrowLeft size={16} color="#0f172a" />
+                <Text className="text-slate-900 font-bold text-[11px] uppercase tracking-widest">Back to Home</Text>
+              </TouchableOpacity>
             </View>
           </View>
 

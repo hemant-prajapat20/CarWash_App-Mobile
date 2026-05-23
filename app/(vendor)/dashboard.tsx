@@ -135,30 +135,66 @@ export default function VendorDashboard() {
             </View>
             
             {recentBookings.length > 0 ? (
-              recentBookings.map((bk, i) => (
+              [...recentBookings]
+                .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+                .slice(0, 5)
+                .map((bk, i) => (
                 <TouchableOpacity 
                   key={i} 
                   activeOpacity={0.6}
                   className={`flex-row items-center justify-between py-4 ${i !== recentBookings.length - 1 ? 'border-b border-slate-50' : ''}`}
                 >
                   <View className="flex-row items-center gap-4 flex-1">
-                    <View className="w-10 h-10 bg-slate-50 rounded-2xl items-center justify-center border border-slate-100">
-                      <UserCheck size={18} color="#2563eb" />
-                    </View>
+                    {bk.isPlanPurchase ? (
+                      <View className="w-10 h-10 bg-amber-50 rounded-2xl items-center justify-center border border-amber-100">
+                        <Crown size={18} color="#f59e0b" />
+                      </View>
+                    ) : (
+                      <View className="w-10 h-10 bg-slate-50 rounded-2xl items-center justify-center border border-slate-100">
+                        <UserCheck size={18} color="#2563eb" />
+                      </View>
+                    )}
                     <View className="flex-1">
-                      <Text className="text-sm font-bold text-slate-900" numberOfLines={1}>{bk.customer?.fullName || 'Walk-in Customer'}</Text>
-                      <View className="flex-row items-center gap-2 mt-1">
-                        <Text className="text-[10px] font-bold text-slate-400 uppercase tracking-widest" numberOfLines={1}>{bk.service?.name}</Text>
-                        <View className="w-1 h-1 bg-slate-200 rounded-full" />
-                        <Text className="text-[10px] font-bold text-blue-600 uppercase tracking-widest">{bk.slot?.time}</Text>
+                      <View className="flex-row items-center gap-2 pr-2">
+                        <Text className="flex-1 text-sm font-bold text-slate-900" numberOfLines={1}>{bk.customer?.fullName || 'Walk-in Customer'}</Text>
+                        {bk.isPlanPurchase ? (
+                          <View className="bg-amber-100 px-1 rounded flex-row items-center shrink-0">
+                            <Text className="text-[8px] text-amber-800 uppercase tracking-widest font-black">👑 Plan</Text>
+                          </View>
+                        ) : bk.serviceType === 'Home' && (
+                          <View className="bg-purple-100 px-1 rounded flex-row items-center gap-0.5 shrink-0">
+                            <Text className="text-[8px] text-purple-700 uppercase tracking-widest font-bold">🏠 Home</Text>
+                          </View>
+                        )}
+                      </View>
+                      <View className="flex-row items-center gap-2 mt-1 pr-2">
+                        <Text className="flex-1 text-[10px] font-bold text-slate-400 uppercase tracking-widest" numberOfLines={1}>
+                          {bk.service?.name || 'Standard Wash'}
+                        </Text>
+                        <View className="w-1 h-1 bg-slate-200 rounded-full shrink-0" />
+                        <Text className={`shrink-0 text-[10px] font-bold uppercase tracking-widest ${bk.isPlanPurchase ? 'text-amber-600' : 'text-blue-600'}`}>
+                          {bk.isPlanPurchase ? 'Prepaid Plan' : bk.slot?.time || '09:00 AM'}
+                        </Text>
                       </View>
                     </View>
                   </View>
                   <View className="items-end ml-2">
-                    <Text className="text-sm font-bold text-slate-900 mb-1">₹{bk.totalAmount}</Text>
-                    <View className={`px-2 py-0.5 rounded-lg ${bk.status === 'Completed' ? 'bg-emerald-50' : 'bg-amber-50'}`}>
-                      <Text className={`text-[8px] font-bold uppercase tracking-widest ${bk.status === 'Completed' ? 'text-emerald-600' : 'text-amber-600'}`}>
-                        {bk.status}
+                    <Text className="text-sm font-bold text-slate-900 mb-1">₹{bk.totalAmount || bk.service?.price}</Text>
+                    <View className={`px-2 py-0.5 rounded-lg ${
+                      bk.isPlanPurchase 
+                        ? 'bg-amber-50' 
+                        : bk.status === 'Completed' 
+                          ? 'bg-emerald-50' 
+                          : 'bg-amber-50'
+                    }`}>
+                      <Text className={`text-[8px] font-bold uppercase tracking-widest ${
+                        bk.isPlanPurchase 
+                          ? 'text-amber-600' 
+                          : bk.status === 'Completed' 
+                            ? 'text-emerald-600' 
+                            : 'text-amber-600'
+                      }`}>
+                        {bk.isPlanPurchase ? 'Active' : bk.status}
                       </Text>
                     </View>
                   </View>

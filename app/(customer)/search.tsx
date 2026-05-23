@@ -145,36 +145,38 @@ export default function VendorSearch() {
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-blue-600" edges={['top']}>
       {/* Top Navbar Matching Web */}
-      <View className="bg-white pt-2 pb-3 px-4 flex-row items-center border-b border-slate-100 z-10 gap-3">
+      <View className="bg-blue-600 pt-2 pb-3 px-4 flex-row items-center z-10 gap-3 shadow-sm shadow-blue-900/20">
         <TouchableOpacity 
           onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
-          className="w-10 h-10 items-center justify-center rounded-xl bg-slate-50"
+          className="w-10 h-10 items-center justify-center rounded-xl bg-white/10"
         >
-          <Menu size={20} color="#0f172a" />
+          <Menu size={20} color="#ffffff" />
         </TouchableOpacity>
 
         {/* Search Bar inside Navbar */}
-        <View className="flex-1 flex-row items-center bg-slate-50 border border-slate-100 rounded-full px-3 h-10">
-          <Search size={16} color="#94a3b8" />
+        <View className="flex-1 flex-row items-center bg-white/15 border border-white/20 rounded-full px-3 h-10 mx-1">
+          <Search size={16} color="#f8fafc" />
           <TextInput 
-            placeholder="Search vendors, services..."
-            placeholderTextColor="#94a3b8"
-            className="flex-1 ml-2 text-[13px] font-semibold text-slate-900 h-full"
+            placeholder="Search..."
+            placeholderTextColor="#cbd5e1"
+            className="flex-1 ml-2 text-[13px] font-semibold text-white py-0"
             value={search}
             onChangeText={setSearch}
+            numberOfLines={1}
+            returnKeyType="search"
           />
         </View>
 
         <View className="flex-row items-center gap-3">
-          <HeaderNotificationIcon role="customer" />
+          <HeaderNotificationIcon role="customer" theme="dark" />
           <TouchableOpacity onPress={() => router.push('/(customer)/c-profile')} className="flex-row items-center gap-2">
-            <View className="w-8 h-8 bg-blue-50 rounded-full items-center justify-center border border-blue-100 overflow-hidden">
+            <View className="w-9 h-9 bg-white/10 rounded-full items-center justify-center border border-white/20 overflow-hidden">
                {user?.avatar ? (
                  <Image source={{ uri: user.avatar }} className="w-full h-full" />
                ) : (
-                 <User size={14} color="#2563eb" />
+                 <User size={16} color="#ffffff" />
                )}
             </View>
           </TouchableOpacity>

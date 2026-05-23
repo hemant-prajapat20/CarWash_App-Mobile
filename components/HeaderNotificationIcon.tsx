@@ -8,7 +8,7 @@ import { socketService } from '../services/socketService';
 import { router } from 'expo-router';
 import { Audio } from 'expo-av';
 
-export const HeaderNotificationIcon: React.FC<{ role: 'customer' | 'vendor' }> = ({ role }) => {
+export const HeaderNotificationIcon: React.FC<{ role: 'customer' | 'vendor', theme?: 'light' | 'dark' }> = ({ role, theme = 'light' }) => {
   const dispatch = useDispatch<AppDispatch>();
   const { unreadCount } = useSelector((state: RootState) => state.notifications);
   const { user } = useSelector((state: RootState) => state.auth);
@@ -53,14 +53,14 @@ export const HeaderNotificationIcon: React.FC<{ role: 'customer' | 'vendor' }> =
         const path = role === 'customer' ? '/(customer)/c-notifications' : '/(vendor)/notifications';
         router.push(path as any);
       }}
-      className="p-2 mr-2 relative"
+      className="p-1 relative"
       style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
     >
-      <View className="w-10 h-10 bg-slate-50 rounded-xl items-center justify-center border border-slate-100 shadow-sm">
-        <Bell size={20} color="#0f172a" />
+      <View className={`w-10 h-10 rounded-xl items-center justify-center ${theme === 'dark' ? 'bg-white/10' : 'bg-slate-50 border border-slate-100 shadow-sm'}`}>
+        <Bell size={20} color={theme === 'dark' ? '#ffffff' : '#0f172a'} />
       </View>
       {unreadCount > 0 && (
-        <View className="absolute top-1 right-1 bg-rose-500 min-w-[18px] h-[18px] rounded-full justify-center items-center border-2 border-white">
+        <View className={`absolute top-0 right-0 bg-rose-500 min-w-[18px] h-[18px] rounded-full justify-center items-center border-2 ${theme === 'dark' ? 'border-blue-600' : 'border-white'}`}>
           <Text className="text-white text-[8px] font-black">
             {unreadCount > 9 ? '9+' : unreadCount}
           </Text>

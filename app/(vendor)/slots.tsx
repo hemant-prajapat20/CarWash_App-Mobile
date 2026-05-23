@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { 
-  View, Text, ScrollView, TouchableOpacity, 
+import { View, Text, ScrollView, TouchableOpacity, 
   ActivityIndicator, RefreshControl, Modal, TextInput, Alert 
-} from 'react-native';
-import { Clock, Plus, Trash2, Edit2, Calendar, X, Save, Menu } from 'lucide-react-native';
+, Image } from 'react-native';
+import { Clock, Plus, Trash2, Edit2, Calendar, X, Save, Menu , User } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import api from '../../services/api';
-import { useNavigation } from 'expo-router';
+import { useRouter, useNavigation } from 'expo-router';
 import { DrawerActions } from '@react-navigation/native';
+import { useSelector } from 'react-redux';
 import { HeaderNotificationIcon } from '../../components/HeaderNotificationIcon';
 
 interface Slot {
@@ -21,6 +21,8 @@ interface Slot {
 }
 
 export default function VendorSlots() {
+  const { user } = useSelector((state: any) => state.auth);
+  const router = useRouter();
   const navigation = useNavigation();
   const [slots, setSlots] = useState<Slot[]>([]);
   const [loading, setLoading] = useState(true);
@@ -139,35 +141,43 @@ export default function VendorSlots() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-blue-600" edges={['top']}>
+      {/* Top Navbar Matching Web */}
+      <View className="bg-blue-600 pt-2 pb-3 px-4 flex-row justify-between items-center z-10 shadow-sm shadow-blue-900/20">
+        <View className="flex-row items-center gap-3">
+          <TouchableOpacity 
+            onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
+            className="w-10 h-10 items-center justify-center rounded-xl bg-white/10"
+          >
+            <Menu size={20} color="#ffffff" />
+          </TouchableOpacity>
+          <View>
+            <Text className="text-lg font-black text-white tracking-tighter">Slot Management</Text>
+            <Text className="text-[8px] font-bold text-blue-200 uppercase tracking-widest mt-0.5">Availability Control</Text>
+          </View>
+        </View>
+
+        <View className="flex-row items-center gap-3">
+          <HeaderNotificationIcon role="vendor" theme="dark" />
+          <TouchableOpacity onPress={() => router.push('/(vendor)/profile')} className="flex-row items-center gap-2">
+            <View className="w-9 h-9 bg-white/10 rounded-full items-center justify-center border border-white/20 overflow-hidden">
+               {user?.avatar ? (
+                 <Image source={{ uri: user.avatar }} className="w-full h-full" />
+               ) : (
+                 <User size={16} color="#ffffff" />
+               )}
+            </View>
+          </TouchableOpacity>
+        </View>
+      </View>
+
       <ScrollView 
         className="flex-1 bg-slate-50"
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        <View className="pt-4 pb-6 px-6 bg-white shadow-sm shadow-slate-100 flex-row justify-between items-center">
-          <View className="flex-row items-center gap-4">
-            <TouchableOpacity 
-              onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
-              className="w-10 h-10 bg-slate-50 items-center justify-center rounded-xl"
-            >
-              <Menu size={22} color="#0f172a" />
-            </TouchableOpacity>
-            <View>
-              <Text className="text-xl font-black text-slate-900 tracking-tighter">Availability</Text>
-              <Text className="text-slate-400 text-[9px] font-bold uppercase tracking-widest">Time Management</Text>
-            </View>
-          </View>
-          <View className="flex-row items-center gap-2">
-            <TouchableOpacity 
-              onPress={openAddModal}
-              className="w-10 h-10 bg-slate-900 rounded-xl items-center justify-center shadow-lg shadow-slate-200"
-            >
-              <Plus size={20} color="white" />
-            </TouchableOpacity>
-            <HeaderNotificationIcon role="vendor" />
-          </View>
-        </View>
+        
+        
 
         <View className="px-6 pb-20 pt-6">
           {slots.length === 0 ? (

@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, FlatList, ActivityIndicator, TouchableOpacity, RefreshControl, Modal, ScrollView } from 'react-native';
-import { Calendar, Clock, MapPin, ChevronRight, Package, Menu, ShieldCheck, Printer, X, Car, Ticket, QrCode } from 'lucide-react-native';
+import { View, Text, FlatList, ActivityIndicator, TouchableOpacity, RefreshControl, Modal, ScrollView, Image } from 'react-native';
+import { Calendar, Clock, MapPin, ChevronRight, Package, Menu, ShieldCheck, Printer, X, Car, Ticket, QrCode, User } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSelector } from 'react-redux';
 import QRCode from 'react-native-qrcode-svg';
 import api from '../../services/api';
 import { useRouter } from 'expo-router';
@@ -9,6 +10,7 @@ import { DrawerActions, useNavigation } from '@react-navigation/native';
 import { HeaderNotificationIcon } from '../../components/HeaderNotificationIcon';
 
 export default function MySubscriptions() {
+  const { user } = useSelector((state: any) => state.auth);
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -62,7 +64,7 @@ export default function MySubscriptions() {
       <TouchableOpacity 
         activeOpacity={0.8}
         onPress={() => setSelectedPlan(item)}
-        className="bg-white mx-6 mb-5 p-7 rounded-[40px] border border-slate-100 shadow-sm"
+        className="bg-white mx-5 mb-5 p-6 rounded-3xl border border-slate-100 shadow-sm shadow-slate-200/50"
       >
         <View className="flex-row justify-between items-start mb-5">
           <View className="flex-1 pr-4">
@@ -137,22 +139,31 @@ export default function MySubscriptions() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={['top']}>
-      {/* Custom Header */}
-      <View className="bg-white pt-4 pb-6 px-6 shadow-sm shadow-slate-100 flex-row justify-between items-center">
-        <View className="flex-row items-center gap-4">
+    <SafeAreaView className="flex-1 bg-blue-600" edges={['top']}>
+      {/* Top Navbar Matching Web */}
+      <View className="bg-blue-600 pt-2 pb-3 px-4 flex-row justify-between items-center z-10 shadow-sm shadow-blue-900/20">
+        <View className="flex-row items-center gap-3">
           <TouchableOpacity 
             onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
-            className="w-10 h-10 bg-slate-50 items-center justify-center rounded-xl"
+            className="w-10 h-10 items-center justify-center rounded-xl bg-white/10"
           >
-            <Menu size={22} color="#0f172a" />
+            <Menu size={20} color="#ffffff" />
           </TouchableOpacity>
-          <View>
-            <Text className="text-xl font-black text-slate-900 tracking-tighter">Subscriptions</Text>
-            <Text className="text-slate-400 text-[9px] font-bold uppercase tracking-widest">My Active Passes</Text>
-          </View>
+          <Text className="text-lg font-black text-white tracking-tighter">My Plans</Text>
         </View>
-        <HeaderNotificationIcon role="customer" />
+
+        <View className="flex-row items-center gap-3">
+          <HeaderNotificationIcon role="customer" theme="dark" />
+          <TouchableOpacity onPress={() => router.push('/(customer)/c-profile')} className="flex-row items-center gap-2">
+            <View className="w-9 h-9 bg-white/10 rounded-full items-center justify-center border border-white/20 overflow-hidden">
+               {user?.avatar ? (
+                 <Image source={{ uri: user.avatar }} className="w-full h-full" />
+               ) : (
+                 <User size={16} color="#ffffff" />
+               )}
+            </View>
+          </TouchableOpacity>
+        </View>
       </View>
 
       <View className="bg-slate-50 flex-1">
@@ -166,11 +177,17 @@ export default function MySubscriptions() {
             data={plans}
             renderItem={renderPlan}
             keyExtractor={(item: any) => item._id}
-            contentContainerStyle={{ paddingTop: 24, paddingBottom: 40 }}
+            contentContainerStyle={{ paddingBottom: 40 }}
             showsVerticalScrollIndicator={false}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+            ListHeaderComponent={
+              <View className="px-6 pt-8 pb-6">
+                <Text className="text-2xl font-black text-slate-900 tracking-tighter mb-1.5">My Subscriptions</Text>
+                <Text className="text-slate-400 text-[10px] font-black uppercase tracking-widest">Manage your prepaid passes</Text>
+              </View>
+            }
             ListEmptyComponent={
-              <View className="flex-1 items-center justify-center pt-24 px-10">
+              <View className="flex-1 items-center justify-center pt-10 px-10">
                  <View className="w-24 h-24 bg-white rounded-[40px] items-center justify-center mb-6 shadow-sm">
                     <Ticket size={40} color="#cbd5e1" />
                  </View>

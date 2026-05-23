@@ -8,14 +8,19 @@ import {
   Mail, Phone, X, Save, Menu, ChevronRight, MapPin 
 } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
+import { updateUser } from '../../store/authSlice';
 import api from '../../services/api';
 import { DrawerActions, useNavigation } from '@react-navigation/native';
 import { HeaderNotificationIcon } from '../../components/HeaderNotificationIcon';
+import * as ImagePicker from 'expo-image-picker';
+import { useRouter } from 'expo-router';
 
 export default function CustomerProfile() {
   const { user } = useSelector((state: any) => state.auth);
+  const dispatch = useDispatch();
   const navigation = useNavigation();
+  const router = useRouter();
   const [vehicles, setVehicles] = useState<any[]>([]);
   const [addresses, setAddresses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -24,6 +29,7 @@ export default function CustomerProfile() {
   const [isAddressModalOpen, setIsAddressModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmittingAddress, setIsSubmittingAddress] = useState(false);
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
 
   const [newVehicle, setNewVehicle] = useState({
     make: '',
@@ -60,6 +66,61 @@ export default function CustomerProfile() {
   const onRefresh = () => {
     setRefreshing(true);
     fetchProfileData();
+  };
+
+  const handleAvatarUpload = async () => {
+    const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permissionResult.granted) {
+      Alert.alert('Permission required', 'Please allow access to your photos to upload an avatar.');
+      return;
+    }
+
+    const pickerResult = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.7,
+    });
+
+    if (!pickerResult.canceled && pickerResult.assets && pickerResult.assets.length > 0) {
+      setIsUploadingAvatar(true);
+      try {
+        const formData = new FormData();
+        const asset = pickerResult.assets[0];
+        // @ts-ignore
+        formData.append('avatar', {
+          uri: asset.uri,
+          name: 'avatar.jpg',
+          type: 'image/jpeg',
+        });
+
+        // Optimistically update the UI
+        dispatch(updateUser({ avatar: asset.uri }));
+
+        try {
+          const res = await api.put('/auth/profile', formData, {
+            headers: { 'Content-Type': 'multipart/form-data' },
+          });
+
+          if (res.data.success && res.data.data) {
+            dispatch(updateUser(res.data.data)); // Update with server URL
+            Alert.alert('Success', 'Profile picture updated successfully');
+          }
+        } catch (apiErr: any) {
+          // If backend doesn't support avatar upload yet (404), we gracefully fallback to local storage
+          if (apiErr.response?.status === 404) {
+             Alert.alert('Success', 'Profile picture updated locally.');
+          } else {
+             throw apiErr;
+          }
+        }
+      } catch (err: any) {
+        console.error('Avatar upload failed', err);
+        Alert.alert('Error', err.response?.data?.message || 'Failed to upload image. Please try again.');
+      } finally {
+        setIsUploadingAvatar(false);
+      }
+    }
   };
 
   const handleAddVehicle = async () => {
@@ -162,21 +223,31 @@ export default function CustomerProfile() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={['top']}>
-      <View className="bg-white pt-4 pb-6 px-6 shadow-sm shadow-slate-100 flex-row justify-between items-center">
-        <View className="flex-row items-center gap-4">
+    <SafeAreaView className="flex-1 bg-blue-600" edges={['top']}>
+      {/* Top Navbar Matching Web */}
+      <View className="bg-blue-600 pt-2 pb-3 px-4 flex-row justify-between items-center z-10 shadow-sm shadow-blue-900/20">
+        <View className="flex-row items-center gap-3">
           <TouchableOpacity 
             onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
-            className="w-10 h-10 bg-slate-50 items-center justify-center rounded-xl"
+            className="w-10 h-10 items-center justify-center rounded-xl bg-white/10"
           >
-            <Menu size={22} color="#0f172a" />
+            <Menu size={20} color="#ffffff" />
           </TouchableOpacity>
-          <View>
-            <Text className="text-xl font-black text-slate-900 tracking-tighter">My Profile</Text>
-            <Text className="text-slate-400 text-[9px] font-bold uppercase tracking-widest">Account Settings</Text>
-          </View>
+          <Text className="text-lg font-black text-white tracking-tighter">My Profile</Text>
         </View>
-        <HeaderNotificationIcon role="customer" />
+
+        <View className="flex-row items-center gap-3">
+          <HeaderNotificationIcon role="customer" theme="dark" />
+          <TouchableOpacity onPress={() => router.push('/(customer)/c-profile')} className="flex-row items-center gap-2">
+            <View className="w-9 h-9 bg-white/10 rounded-full items-center justify-center border border-white/20 overflow-hidden">
+               {user?.avatar ? (
+                 <Image source={{ uri: user.avatar }} className="w-full h-full" />
+               ) : (
+                 <User size={16} color="#ffffff" />
+               )}
+            </View>
+          </TouchableOpacity>
+        </View>
       </View>
 
       <ScrollView 
@@ -184,9 +255,14 @@ export default function CustomerProfile() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        <View className="p-6">
+        <View className="px-6 pt-8 pb-4">
+          <Text className="text-2xl font-black text-slate-900 tracking-tighter mb-1.5">Account Settings</Text>
+          <Text className="text-slate-400 text-[10px] font-black uppercase tracking-widest">Manage your profile, garage and addresses</Text>
+        </View>
+
+        <View className="px-5 pb-6">
           {/* User Info Card */}
-          <View className="bg-white border border-slate-100 rounded-[40px] p-8 shadow-sm items-center mb-6">
+          <View className="bg-white border border-slate-100 rounded-3xl p-6 shadow-sm shadow-slate-200/50 items-center mb-5">
             <View className="relative w-28 h-28 mb-6">
               <View className="w-full h-full bg-slate-50 rounded-[36px] flex items-center justify-center border-4 border-white shadow-sm overflow-hidden">
                 {user?.avatar ? (
@@ -195,8 +271,16 @@ export default function CustomerProfile() {
                   <User size={36} color="#cbd5e1" />
                 )}
               </View>
-              <TouchableOpacity className="absolute -bottom-1 -right-1 w-11 h-11 bg-blue-600 rounded-2xl items-center justify-center shadow-lg shadow-blue-200 border-4 border-white">
-                <Camera size={18} color="white" />
+              <TouchableOpacity 
+                onPress={handleAvatarUpload}
+                disabled={isUploadingAvatar}
+                className="absolute -bottom-1 -right-1 w-11 h-11 bg-blue-600 rounded-2xl items-center justify-center shadow-lg shadow-blue-200 border-4 border-white"
+              >
+                {isUploadingAvatar ? (
+                  <ActivityIndicator size="small" color="white" />
+                ) : (
+                  <Camera size={18} color="white" />
+                )}
               </TouchableOpacity>
             </View>
             <Text className="text-xl font-black text-slate-900 tracking-tighter">{user?.fullName}</Text>
@@ -225,8 +309,8 @@ export default function CustomerProfile() {
           </View>
 
           {/* Garage Card */}
-          <View className="bg-white border border-slate-100 rounded-[40px] p-8 shadow-sm">
-             <View className="flex-row items-center justify-between mb-8">
+          <View className="bg-white border border-slate-100 rounded-3xl p-6 shadow-sm shadow-slate-200/50 mb-5">
+             <View className="flex-row items-center justify-between mb-6">
                 <View>
                    <Text className="text-sm font-black text-slate-900 uppercase tracking-tight">My Garage</Text>
                    <Text className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">Saved Vehicles</Text>
@@ -270,8 +354,8 @@ export default function CustomerProfile() {
           </View>
 
           {/* Saved Addresses Card */}
-          <View className="bg-white border border-slate-100 rounded-[40px] p-8 shadow-sm mt-6">
-             <View className="flex-row items-center justify-between mb-8">
+          <View className="bg-white border border-slate-100 rounded-3xl p-6 shadow-sm shadow-slate-200/50">
+             <View className="flex-row items-center justify-between mb-6">
                 <View>
                    <Text className="text-sm font-black text-slate-900 uppercase tracking-tight">Saved Addresses</Text>
                    <Text className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">For Home Doorstep Service</Text>
@@ -312,9 +396,7 @@ export default function CustomerProfile() {
              </View>
           </View>
 
-          <TouchableOpacity className="w-full mt-8 py-5 bg-slate-900 rounded-[24px] items-center shadow-lg shadow-slate-200">
-             <Text className="text-white font-black text-xs uppercase tracking-widest">Sign Out Account</Text>
-          </TouchableOpacity>
+
         </View>
       </ScrollView>
 

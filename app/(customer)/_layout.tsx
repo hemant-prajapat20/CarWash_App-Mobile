@@ -18,32 +18,33 @@ function CustomDrawerContent(props: any) {
   };
 
   return (
-    <View className="flex-1 bg-white">
-      {/* Brand Section - Synced with Web */}
+    <View className="flex-1 bg-slate-900">
+      {/* Brand Section */}
       <SafeAreaView edges={['top']}>
-        <View className="px-6 pt-6 pb-4 flex-row items-center gap-3">
-          <View className="w-10 h-10 bg-blue-600 rounded-xl items-center justify-center shadow-lg shadow-blue-200">
+        <View className="px-6 pt-8 pb-6 flex-row items-center gap-3 border-b border-slate-800">
+          <View className="w-10 h-10 bg-blue-600 rounded-xl items-center justify-center shadow-lg shadow-blue-900">
              <Waves size={20} color="#ffffff" />
           </View>
           <View>
-            <Text className="text-xl font-black text-slate-900 tracking-tighter uppercase">Chakachak</Text>
+            <Text className="text-xl font-black text-white tracking-tighter uppercase">Chakachak</Text>
+            <Text className="text-[9px] font-bold text-blue-400 uppercase tracking-widest mt-0.5">Premium Wash</Text>
           </View>
         </View>
       </SafeAreaView>
 
-      <DrawerContentScrollView {...props} contentContainerStyle={{ paddingTop: 10, paddingHorizontal: 10 }}>
+      <DrawerContentScrollView {...props} contentContainerStyle={{ paddingTop: 16, paddingHorizontal: 12 }}>
         <DrawerItemList {...props} />
       </DrawerContentScrollView>
 
       {/* Footer Section */}
-      <SafeAreaView edges={['bottom']} className="p-6">
+      <SafeAreaView edges={['bottom']} className="p-6 border-t border-slate-800">
         <TouchableOpacity 
           onPress={handleLogout}
           activeOpacity={0.7}
-          className="flex-row items-center gap-3 py-3 px-2"
+          className="flex-row items-center justify-center gap-3 bg-rose-500/10 py-3.5 rounded-2xl border border-rose-500/20"
         >
-          <LogOut size={18} color="#ef4444" />
-          <Text className="text-sm font-bold text-red-500">Logout</Text>
+          <LogOut size={16} color="#f43f5e" />
+          <Text className="text-xs font-black text-rose-500 uppercase tracking-widest">Sign Out</Text>
         </TouchableOpacity>
       </SafeAreaView>
     </View>
@@ -56,17 +57,17 @@ export default function CustomerLayout() {
       drawerContent={(props) => <CustomDrawerContent {...props} />}
       screenOptions={{ 
         headerShown: false,
-        drawerActiveBackgroundColor: '#eff6ff',
-        drawerActiveTintColor: '#2563eb',
-        drawerInactiveTintColor: '#64748b',
-        drawerLabelStyle: { fontWeight: '700', fontSize: 13, marginLeft: -10 },
-        drawerItemStyle: { borderRadius: 12, paddingHorizontal: 4, marginVertical: 2 },
-        sceneContainerStyle: { backgroundColor: '#f8fafc' }
+        drawerStyle: { width: 240 },
+        drawerActiveBackgroundColor: '#2563eb',
+        drawerActiveTintColor: '#ffffff',
+        drawerInactiveTintColor: '#94a3b8',
+        drawerLabelStyle: { fontWeight: '800', fontSize: 13, marginLeft: -10, textTransform: 'uppercase', letterSpacing: 0.5 },
+        drawerItemStyle: { borderRadius: 16, paddingHorizontal: 6, marginVertical: 4 }
       }}
     >
       <Drawer.Screen 
         name="search" 
-        options={{ title: 'Search Vendors', drawerIcon: ({ color }) => <Search size={18} color={color} /> }} 
+        options={{ title: 'Explore Centers', drawerIcon: ({ color }) => <Search size={18} color={color} /> }} 
       />
       <Drawer.Screen 
         name="book" 
@@ -81,7 +82,7 @@ export default function CustomerLayout() {
       />
       <Drawer.Screen 
         name="c-plans" 
-        options={{ title: 'My Plans', drawerIcon: ({ color }) => <Ticket size={18} color={color} /> }} 
+        options={{ title: 'My Passes', drawerIcon: ({ color }) => <Ticket size={18} color={color} /> }} 
       />
       <Drawer.Screen 
         name="c-notifications" 
@@ -92,7 +93,7 @@ export default function CustomerLayout() {
       />
       <Drawer.Screen 
         name="c-profile" 
-        options={{ title: 'Profile Settings', drawerIcon: ({ color }) => <User size={18} color={color} /> }} 
+        options={{ title: 'My Profile', drawerIcon: ({ color }) => <User size={18} color={color} /> }} 
       />
       <Drawer.Screen 
         name="vendor/[vendorId]" 

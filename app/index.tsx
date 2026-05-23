@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, SafeAreaView, Linking } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Linking } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { 
   ShieldCheck, Zap, BarChart3, Users, Clock, 
@@ -8,25 +9,30 @@ import {
   ShoppingBag, Store, Heart, RefreshCw, AppWindow, MessageCircle, Share2, Link, Mail, Phone, MapPin
 } from 'lucide-react-native';
 
+import { StatusBar } from 'react-native';
+import { Waves } from 'lucide-react-native';
+
 export default function LandingPage() {
   const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (
-    <SafeAreaView className="flex-1 bg-white">
+    <SafeAreaView className="flex-1 bg-slate-900" edges={['top']}>
+      <StatusBar barStyle="light-content" />
       {/* NAVBAR */}
-      <View className="px-6 pt-12 pb-4 flex-row items-center justify-between border-b border-slate-50 bg-white z-20">
-        <View className="flex-row items-center gap-2">
-          <View className="w-8 h-8 bg-blue-600 rounded-lg items-center justify-center shadow-sm">
-            <Text className="text-white font-bold">C</Text>
+      <View className="px-6 pt-12 pb-4 flex-row items-center justify-between bg-slate-900 z-20">
+        <View className="flex-row items-center gap-3">
+          <View className="w-10 h-10 bg-blue-600 rounded-[14px] items-center justify-center shadow-lg shadow-blue-500/30 border border-blue-400/30">
+            <Waves size={20} color="#ffffff" strokeWidth={2.5} />
           </View>
-          <Text className="text-xl font-bold text-slate-900 tracking-tight">Chakachak</Text>
+          <Text className="text-2xl font-black text-white tracking-tight">Chakachak</Text>
         </View>
         <TouchableOpacity 
           onPress={() => setIsMenuOpen(!isMenuOpen)}
-          className="w-10 h-10 items-center justify-center bg-slate-50 rounded-xl"
+          className="w-10 h-10 items-center justify-center bg-white/10 rounded-xl border border-white/10"
+          activeOpacity={0.7}
         >
-          {isMenuOpen ? <X size={20} color="#0f172a" /> : <Menu size={20} color="#0f172a" />}
+          {isMenuOpen ? <X size={20} color="#ffffff" /> : <Menu size={20} color="#ffffff" />}
         </TouchableOpacity>
       </View>
 
@@ -35,71 +41,75 @@ export default function LandingPage() {
         <TouchableOpacity 
           activeOpacity={1} 
           onPress={() => setIsMenuOpen(false)} 
-          className="absolute top-[88px] bottom-0 left-0 right-0 z-20 bg-black/5"
+          className="absolute top-[100px] bottom-0 left-0 right-0 z-20 bg-black/40"
         />
       )}
 
       {/* MOBILE DROP-DOWN MENU OVERLAY */}
       {isMenuOpen && (
-        <View className="absolute top-[88px] left-0 right-0 bg-white border-b border-slate-100 p-6 z-30 shadow-xl shadow-slate-200/50">
+        <View className="absolute top-[100px] left-0 right-0 bg-white rounded-b-[32px] p-6 z-30 shadow-2xl shadow-slate-900/20">
           <View className="gap-2 mb-6">
             {['Home', 'Features', 'Solutions', 'Statistics', 'About'].map((item, i) => (
               <TouchableOpacity key={i} onPress={() => setIsMenuOpen(false)} className="py-3 px-4 rounded-xl bg-slate-50">
-                <Text className="text-slate-600 font-semibold">{item}</Text>
+                <Text className="text-slate-600 font-bold">{item}</Text>
               </TouchableOpacity>
             ))}
           </View>
           <View className="flex-row gap-4">
             <TouchableOpacity 
               onPress={() => { setIsMenuOpen(false); router.push('/(auth)/login'); }}
-              className="flex-1 py-3 items-center border border-slate-200 rounded-xl"
+              className="flex-1 py-4 items-center bg-slate-100 rounded-xl"
+              activeOpacity={0.7}
             >
-              <Text className="text-slate-600 font-semibold">Login</Text>
+              <Text className="text-slate-900 font-black uppercase tracking-widest text-[11px]">Login</Text>
             </TouchableOpacity>
             <TouchableOpacity 
               onPress={() => { setIsMenuOpen(false); router.push('/(auth)/signup'); }}
-              className="flex-1 py-3 items-center bg-blue-600 rounded-xl shadow-sm shadow-blue-200"
+              className="flex-1 py-4 items-center bg-blue-600 rounded-xl shadow-lg shadow-blue-200"
+              activeOpacity={0.7}
             >
-              <Text className="text-white font-semibold">Register</Text>
+              <Text className="text-white font-black uppercase tracking-widest text-[11px]">Register</Text>
             </TouchableOpacity>
           </View>
         </View>
       )}
 
-      <ScrollView showsVerticalScrollIndicator={false} className="bg-white">
+      <ScrollView showsVerticalScrollIndicator={false} className="bg-slate-50" bounces={false}>
         {/* HERO SECTION */}
-        <View className="px-6 pt-12 pb-16 items-center">
-          <View className="bg-blue-50 border border-blue-100 px-4 py-1.5 rounded-full flex-row items-center gap-2 mb-6">
+        <View className="px-6 pt-10 pb-20 items-center bg-slate-50 border-b border-slate-100">
+          <View className="bg-blue-50 border border-blue-100 px-4 py-1.5 rounded-full flex-row items-center gap-2 mb-8">
             <Zap size={12} color="#2563eb" fill="#2563eb" />
             <Text className="text-blue-600 text-[10px] font-bold uppercase tracking-widest">Next-Gen SaaS Platform</Text>
           </View>
           
-          <Text className="text-4xl font-bold text-center text-slate-900 leading-[48px] tracking-tight mb-5">
+          <Text className="text-[44px] font-black text-center text-slate-900 leading-[50px] tracking-tight mb-6">
             Scale Your Car Wash{'\n'}
-            <Text className="text-blue-600">Operations Automatically.</Text>
+            <Text className="text-blue-600">Automatically.</Text>
           </Text>
           
-          <Text className="text-slate-500 text-center text-base leading-relaxed px-2 mb-8">
+          <Text className="text-slate-500 text-center text-sm font-medium leading-relaxed px-4 mb-10">
             The intelligent operating system for modern car wash businesses. Manage bookings, staff, and revenue growth in one centralized dashboard.
           </Text>
           
-          <View className="w-full gap-3 mb-10">
+          <View className="w-full gap-3 mb-10 px-2">
             <TouchableOpacity 
               onPress={() => router.push('/(auth)/signup')}
-              className="w-full bg-blue-600 h-14 rounded-xl items-center justify-center shadow-lg shadow-blue-200 flex-row gap-2"
+              className="w-full bg-blue-600 h-16 rounded-[20px] items-center justify-center shadow-lg shadow-blue-200 flex-row gap-2"
+              activeOpacity={0.8}
             >
-              <Text className="text-white font-bold text-sm">Get Started Free</Text>
+              <Text className="text-white font-black text-sm uppercase tracking-widest">Get Started Free</Text>
               <ArrowRight size={18} color="white" />
             </TouchableOpacity>
             <TouchableOpacity 
               onPress={() => router.push('/(auth)/login')}
-              className="w-full bg-slate-50 border border-slate-200 h-14 rounded-xl items-center justify-center"
+              className="w-full bg-white border border-slate-200 h-16 rounded-[20px] items-center justify-center shadow-sm"
+              activeOpacity={0.8}
             >
-              <Text className="text-slate-900 font-bold text-sm">Access Portal</Text>
+              <Text className="text-slate-900 font-black text-sm uppercase tracking-widest">Access Portal</Text>
             </TouchableOpacity>
           </View>
 
-          <View className="flex-row items-center justify-center gap-6 opacity-50 mb-10">
+          <View className="flex-row items-center justify-center gap-6 opacity-60">
             <View className="flex-row items-center gap-2">
               <ShieldCheck size={16} color="#0f172a" />
               <Text className="font-bold text-[10px] text-slate-900 uppercase tracking-widest">ISO Certified</Text>
@@ -112,7 +122,7 @@ export default function LandingPage() {
         </View>
 
         {/* FEATURES SECTION (9 Features) */}
-        <View className="bg-slate-50 py-16 px-6 border-y border-slate-100">
+        <View className="bg-slate-50 py-16 px-6">
           <View className="items-center mb-10">
             <Text className="text-[10px] font-bold text-blue-600 uppercase tracking-[0.2em] mb-2">Core Platform</Text>
             <Text className="text-3xl font-bold text-slate-900 mb-4 tracking-tight">Engineered for Excellence</Text>

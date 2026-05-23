@@ -25,10 +25,10 @@ export default function NotificationsScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-blue-600" edges={['top']}>
       {/* Custom Header with Back/Drawer toggle */}
-      <View className="pt-4 pb-6 px-6 bg-white shadow-sm shadow-slate-100 flex-row justify-between items-center">
-        <View className="flex-row items-center gap-4">
+      <View className="bg-blue-600 pt-2 pb-3 px-4 flex-row justify-between items-center z-10 shadow-sm shadow-blue-900/20">
+        <View className="flex-row items-center gap-3">
           <TouchableOpacity 
             onPress={() => {
               if (navigation.canGoBack()) {
@@ -37,27 +37,24 @@ export default function NotificationsScreen() {
                 navigation.dispatch(DrawerActions.openDrawer());
               }
             }}
-            className="w-10 h-10 bg-slate-50 items-center justify-center rounded-xl"
+            className="w-10 h-10 bg-white/10 items-center justify-center rounded-xl"
           >
             {navigation.canGoBack() ? (
-              <ChevronLeft size={22} color="#0f172a" />
+              <ChevronLeft size={22} color="#ffffff" />
             ) : (
-              <Menu size={22} color="#0f172a" />
+              <Menu size={20} color="#ffffff" />
             )}
           </TouchableOpacity>
-          <View>
-            <Text className="text-xl font-black text-slate-900 tracking-tighter">Activity</Text>
-            <Text className="text-slate-400 text-[9px] font-bold uppercase tracking-widest">Your Notifications</Text>
-          </View>
+          <Text className="text-lg font-black text-white tracking-tighter">Activity</Text>
         </View>
         
         <TouchableOpacity 
           onPress={handleMarkAllRead}
-          className={`px-3 py-1.5 rounded-xl flex-row items-center gap-2 ${unreadCount > 0 ? 'bg-blue-50' : 'bg-slate-50 opacity-50'}`}
+          className={`px-3 py-2 rounded-xl flex-row items-center gap-2 ${unreadCount > 0 ? 'bg-white/20' : 'bg-white/5 opacity-50'}`}
           disabled={unreadCount === 0}
         >
-          <CheckCircle2 size={16} color={unreadCount > 0 ? '#2563eb' : '#94a3b8'} />
-          <Text className={`text-[10px] font-black uppercase tracking-widest ${unreadCount > 0 ? 'text-blue-600' : 'text-slate-400'}`}>
+          <CheckCircle2 size={16} color="#ffffff" />
+          <Text className={`text-[10px] font-black uppercase tracking-widest text-white`}>
             Clear
           </Text>
         </TouchableOpacity>

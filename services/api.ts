@@ -7,7 +7,7 @@ const PRODUCTION_API = process.env.EXPO_PUBLIC_API_URL || 'https://car-wash-app-
 
 const api = axios.create({
   baseURL: PRODUCTION_API,
-  timeout: 15000,
+  timeout: 60000, // Increased to 60s for Render cold start
   headers: {
     'Content-Type': 'application/json',
     'Accept': 'application/json',

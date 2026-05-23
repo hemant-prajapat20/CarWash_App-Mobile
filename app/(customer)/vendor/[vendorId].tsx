@@ -3,7 +3,8 @@ import { View, Text, ScrollView, TouchableOpacity, Image, ActivityIndicator, Ref
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { 
   MapPin, Star, Clock, Info, ChevronRight, CheckCircle2, 
-  ShieldCheck, ArrowLeft, Mail, Phone, Menu, CreditCard, Calendar, X, Save
+  ShieldCheck, ArrowLeft, Mail, Phone, Menu, CreditCard, Calendar, X, Save,
+  Image as ImageIcon
 } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
@@ -241,19 +242,55 @@ export default function MobileVendorProfile() {
                 <Clock size={12} color="#2563eb" />
                 <Text className="text-[10px] font-black text-blue-700">{slots.length} Slots</Text>
               </View>
+              {vendor.availability && vendor.availability.isAvailable === false && (
+                <View className="bg-rose-50 px-3 py-2 rounded-2xl flex-row items-center gap-2 border border-rose-100">
+                  <Info size={12} color="#f43f5e" />
+                  <Text className="text-[10px] font-black text-rose-700">{vendor.availability.reason || 'Temporarily Closed'}</Text>
+                </View>
+              )}
             </View>
 
             <TouchableOpacity 
-              onPress={() => router.push(`/(customer)/book?vendor=${vendor._id}` as any)}
-              className="w-full py-5 bg-blue-600 rounded-[24px] flex-row items-center justify-center gap-2 shadow-lg shadow-blue-100"
+              onPress={() => vendor.availability?.isAvailable !== false && router.push(`/(customer)/book?vendor=${vendor._id}` as any)}
+              disabled={vendor.availability?.isAvailable === false}
+              className={`w-full py-5 rounded-[24px] flex-row items-center justify-center gap-2 shadow-lg ${
+                vendor.availability?.isAvailable === false 
+                  ? 'bg-slate-300 shadow-none' 
+                  : 'bg-blue-600 shadow-blue-100'
+              }`}
             >
-              <Text className="text-white text-xs font-black uppercase tracking-widest">Book Appointment</Text>
-              <ChevronRight size={18} color="white" />
+              <Text className="text-white text-xs font-black uppercase tracking-widest">
+                {vendor.availability?.isAvailable === false ? 'Unavailable' : 'Book Appointment'}
+              </Text>
+              {vendor.availability?.isAvailable !== false && <ChevronRight size={18} color="white" />}
             </TouchableOpacity>
             <Text className="text-center text-[9px] font-black text-slate-400 uppercase tracking-widest mt-4">
               Packages from ₹{startingPrice}
             </Text>
           </View>
+
+          {/* Vendor Gallery Section */}
+          {vendor.gallery && vendor.gallery.length > 0 && (
+            <View className="bg-white border border-slate-100 rounded-[40px] p-8 shadow-sm mb-6">
+              <View className="flex-row items-center justify-between mb-6">
+                <View className="flex-row items-center gap-2">
+                  <ImageIcon size={20} color="#3b82f6" />
+                  <Text className="text-sm font-black text-slate-900 uppercase tracking-tight">Image Gallery</Text>
+                </View>
+                <View className="bg-slate-50 px-2.5 py-1 rounded-lg">
+                  <Text className="text-[10px] font-black text-slate-500 uppercase">{vendor.gallery.length}</Text>
+                </View>
+              </View>
+              
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row -mx-4 px-4">
+                {vendor.gallery.map((img: any) => (
+                  <View key={img.publicId} className="w-[160px] h-[160px] rounded-[24px] overflow-hidden border border-slate-100 bg-slate-50 mr-4 shadow-sm">
+                    <Image source={{ uri: img.url }} className="w-full h-full" resizeMode="cover" />
+                  </View>
+                ))}
+              </ScrollView>
+            </View>
+          )}
 
           {/* Subscription Plans Section */}
           {plans.length > 0 && (

@@ -1,17 +1,35 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Alert, TextInput, Switch } from 'react-native';
-import { MapPin, Edit2, CheckCircle2, Globe, Mail, Phone, ShieldCheck, Settings, Menu } from 'lucide-react-native';
+import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Alert, TextInput, Switch, Image, Modal } from 'react-native';
+import { MapPin, Edit2, Globe, Mail, Phone, ShieldCheck, Menu, Calendar, Clock, Plus, Trash2, X, Save, Upload, Image as ImageIcon } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import api from '../../services/api';
 import { useNavigation } from 'expo-router';
 import { DrawerActions } from '@react-navigation/native';
 import { HeaderNotificationIcon } from '../../components/HeaderNotificationIcon';
+import * as ImagePicker from 'expo-image-picker';
+
+interface GalleryImage {
+  url: string;
+  publicId: string;
+}
 
 export default function VendorProfile() {
   const navigation = useNavigation();
   const [profile, setProfile] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+
+  // ─── Business Availability (matches web: PATCH /vendor/availability) ───
+  const [availabilityForm, setAvailabilityForm] = useState({
+    isAvailable: true,
+    reason: '',
+    unavailableUntil: '',
+  });
+  const [availabilityUpdating, setAvailabilityUpdating] = useState(false);
+
+  // ─── Image Gallery (matches web: POST/DELETE /vendor/gallery) ───
+  const [galleryImages, setGalleryImages] = useState<GalleryImage[]>([]);
+  const [galleryUploading, setGalleryUploading] = useState(false);
 
   useEffect(() => {
     fetchProfile();
@@ -21,7 +39,20 @@ export default function VendorProfile() {
     try {
       const res = await api.get('/vendor/profile');
       if (res.data.success) {
-        setProfile(res.data.data);
+        const data = res.data.data;
+        setProfile(data);
+        // Sync availability form from profile (same logic as web)
+        if (data.availability) {
+          setAvailabilityForm({
+            isAvailable: data.availability.isAvailable,
+            reason: data.availability.reason || '',
+            unavailableUntil: data.availability.unavailableUntil
+              ? new Date(data.availability.unavailableUntil).toISOString().split('T')[0]
+              : '',
+          });
+        }
+        // Sync gallery from profile
+        setGalleryImages(data.gallery || []);
       }
     } catch (err) {
       console.error('Fetch profile failed:', err);
@@ -30,15 +61,13 @@ export default function VendorProfile() {
     }
   };
 
-  const handleUpdate = async (field: string, value: string) => {
+  // ─── Profile field update ───
+  const handleUpdate = async (field: string, value: any) => {
     setSaving(true);
     try {
       const updated = { ...profile, [field]: value };
       const res = await api.put('/vendor/profile', updated);
-      if (res.data.success) {
-        setProfile(res.data.data);
-        Alert.alert('Success', 'Business details updated');
-      }
+      if (res.data.success) setProfile(res.data.data);
     } catch (err) {
       Alert.alert('Error', 'Update failed');
     } finally {
@@ -46,20 +75,88 @@ export default function VendorProfile() {
     }
   };
 
-  const handleHomeServiceToggle = async (value: boolean) => {
-    setSaving(true);
+  // ─── Business Availability Update (web uses: PATCH /vendor/availability) ───
+  const handleAvailabilityUpdate = async () => {
+    setAvailabilityUpdating(true);
     try {
-      const updated = { ...profile, isHomeServiceAvailable: value };
-      const res = await api.put('/vendor/profile', updated);
+      const res = await api.patch('/vendor/availability', availabilityForm);
       if (res.data.success) {
-        setProfile(res.data.data);
-        Alert.alert('Success', `Home service support ${value ? 'enabled' : 'disabled'}`);
+        setProfile((prev: any) => ({ ...prev, availability: res.data.data }));
+        Alert.alert('Success', 'Availability settings updated');
       }
-    } catch (err) {
-      Alert.alert('Error', 'Update failed to sync with server');
+    } catch (err: any) {
+      Alert.alert('Error', err.response?.data?.message || 'Failed to update availability');
     } finally {
-      setSaving(false);
+      setAvailabilityUpdating(false);
     }
+  };
+
+  // ─── Image Gallery Upload (web uses: POST /vendor/gallery) ───
+  const handleImageUpload = async () => {
+    const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permissionResult.granted) {
+      Alert.alert('Permission required', 'Please grant media library permissions.');
+      return;
+    }
+    const pickerResult = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsMultipleSelection: true,
+      quality: 0.8,
+      selectionLimit: 5,
+    });
+    if (!pickerResult.canceled && pickerResult.assets && pickerResult.assets.length > 0) {
+      setGalleryUploading(true);
+      try {
+        const formData = new FormData();
+        pickerResult.assets.forEach((asset, index) => {
+          // @ts-ignore
+          formData.append('images', {
+            uri: asset.uri,
+            name: `gallery_${index}.jpg`,
+            type: 'image/jpeg',
+          } as any);
+        });
+        const res = await api.post('/vendor/gallery', formData, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        });
+        if (res.data.success) {
+          setProfile((prev: any) => ({ ...prev, gallery: res.data.data }));
+          setGalleryImages(res.data.data);
+          Alert.alert('Success', 'Images uploaded successfully');
+        }
+      } catch (err: any) {
+        console.error('Gallery upload failed', err);
+        Alert.alert('Error', err.response?.data?.message || 'Failed to upload images');
+      } finally {
+        setGalleryUploading(false);
+      }
+    }
+  };
+
+  // ─── Image Gallery Delete (web uses: DELETE /vendor/gallery with { publicId }) ───
+  const handleImageDelete = (publicId: string) => {
+    Alert.alert('Delete Photo', 'Are you sure you want to remove this photo?', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          setSaving(true);
+          try {
+            const res = await api.delete('/vendor/gallery', { data: { publicId } });
+            if (res.data.success) {
+              setProfile((prev: any) => ({ ...prev, gallery: res.data.data }));
+              setGalleryImages(res.data.data);
+              Alert.alert('Success', 'Image deleted');
+            }
+          } catch (err: any) {
+            Alert.alert('Error', err.response?.data?.message || 'Failed to delete image');
+          } finally {
+            setSaving(false);
+          }
+        },
+      },
+    ]);
   };
 
   if (loading) {
@@ -73,13 +170,11 @@ export default function VendorProfile() {
 
   return (
     <SafeAreaView className="flex-1 bg-white" edges={['top']}>
-      <ScrollView 
-        className="flex-1 bg-slate-50" 
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView className="flex-1 bg-slate-50" showsVerticalScrollIndicator={false}>
+        {/* ══════ Header ══════ */}
         <View className="pt-4 pb-6 px-6 bg-white shadow-sm shadow-slate-100 flex-row justify-between items-center">
           <View className="flex-row items-center gap-4">
-            <TouchableOpacity 
+            <TouchableOpacity
               onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
               className="w-10 h-10 bg-slate-50 items-center justify-center rounded-xl"
             >
@@ -87,7 +182,7 @@ export default function VendorProfile() {
             </TouchableOpacity>
             <View>
               <Text className="text-xl font-black text-slate-900 tracking-tighter">Business Profile</Text>
-              <Text className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Company Settings</Text>
+              <Text className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Account & company settings</Text>
             </View>
           </View>
           <View className="flex-row items-center gap-3">
@@ -97,103 +192,207 @@ export default function VendorProfile() {
         </View>
 
         <View className="px-6 pb-20">
-          {/* Profile Identity Small Box */}
-          <View className="bg-white border border-slate-100 rounded-[40px] p-8 shadow-sm items-center mb-4 mt-6">
-            <View className="w-24 h-24 bg-slate-50 rounded-[32px] items-center justify-center border-4 border-white shadow-xl mb-4 overflow-hidden">
+
+          {/* ══════════════════════════════════════════════════════════
+              SECTION 1: Profile Identity Card (same as web)
+              ══════════════════════════════════════════════════════════ */}
+          <View className="bg-white border border-slate-100 rounded-[32px] p-8 shadow-sm items-center mb-4 mt-6">
+            <View className="w-16 h-16 bg-slate-50 rounded-xl items-center justify-center border-2 border-white shadow-sm mb-3 overflow-hidden">
               {profile?.companyName ? (
-                <Text className="text-4xl font-black text-slate-300">{profile.companyName.charAt(0)}</Text>
+                <Text className="text-2xl font-black text-slate-300">{profile.companyName.charAt(0)}</Text>
               ) : (
-                <Globe size={40} color="#cbd5e1" />
+                <Globe size={24} color="#cbd5e1" />
               )}
             </View>
-            <Text className="text-xl font-black text-slate-900 text-center mb-2">
-              {profile?.companyName || 'Unknown Business'}
-            </Text>
-            <View className="flex-row items-center justify-center gap-2 px-4 py-1.5 bg-emerald-50 rounded-full border border-emerald-100">
-              <ShieldCheck size={14} color="#059669" />
-              <Text className="text-[10px] font-black text-emerald-600 uppercase tracking-widest">Verified Vendor</Text>
+            <Text className="text-[13px] font-bold text-slate-900 text-center">{profile?.companyName}</Text>
+            <View className="flex-row items-center justify-center gap-1 mt-1">
+              <ShieldCheck size={10} color="#10b981" />
+              <Text className="text-[9px] font-bold text-emerald-600 uppercase tracking-widest">Verified Vendor</Text>
             </View>
           </View>
 
-          {/* Company Info Box */}
-          <View className="bg-white border border-slate-100 rounded-[40px] p-6 shadow-sm mb-10">
-            <Text className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-6 px-1">Business Details</Text>
-            
-            <View className="flex-row flex-wrap justify-between">
-              <View className="w-full bg-slate-50 rounded-[24px] p-4 mb-4 relative">
-                <View className="flex-row items-center gap-3 mb-1">
-                  <Globe size={14} color="#64748b" />
-                  <Text className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Company Name</Text>
-                </View>
-                <Text className="text-sm font-bold text-slate-700 ml-7">{profile?.companyName}</Text>
-                <TouchableOpacity className="absolute top-4 right-4">
-                  <Edit2 size={14} color="#2563eb" />
+          {/* ══════════════════════════════════════════════════════════
+              SECTION 2: Business Details (same as web)
+              ══════════════════════════════════════════════════════════ */}
+          <View className="bg-white border border-slate-100 rounded-[32px] p-6 shadow-sm mb-4">
+            <Text className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-4">Business Details</Text>
+
+            <View className="flex-row flex-wrap gap-2.5">
+              {/* Company */}
+              <View className="w-[48%] p-3 bg-slate-50 rounded-xl relative">
+                <Text className="text-[8px] font-bold text-slate-300 uppercase tracking-widest mb-0.5">Company</Text>
+                <Text className="text-[11px] font-bold text-slate-700" numberOfLines={1}>{profile?.companyName}</Text>
+                <TouchableOpacity className="absolute top-2 right-2">
+                  <Edit2 size={10} color="#2563eb" />
                 </TouchableOpacity>
               </View>
 
-              <View className="w-[48%] bg-slate-50 rounded-[24px] p-4 mb-4">
-                <Text className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Business ID</Text>
-                <Text className="text-[11px] font-black text-slate-700 font-mono" numberOfLines={1}>#{profile?.vendorId?.slice(-8).toUpperCase()}</Text>
+              {/* Business ID */}
+              <View className="w-[48%] p-3 bg-slate-50 rounded-xl">
+                <Text className="text-[8px] font-bold text-slate-300 uppercase tracking-widest mb-0.5">Business ID</Text>
+                <Text className="text-[11px] font-bold text-slate-700 font-mono" numberOfLines={1}>{profile?.vendorId}</Text>
               </View>
 
-              <View className="w-[48%] bg-slate-50 rounded-[24px] p-4 mb-4 relative">
-                <Text className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Status</Text>
-                <Text className="text-[11px] font-black text-emerald-600 uppercase">Active</Text>
+              {/* Email */}
+              <View className="w-[48%] p-3 bg-slate-50 rounded-xl">
+                <Text className="text-[8px] font-bold text-slate-300 uppercase tracking-widest mb-0.5">Email</Text>
+                <Text className="text-[11px] font-bold text-slate-700" numberOfLines={1}>{profile?.email}</Text>
               </View>
 
-              <View className="w-full bg-slate-50 rounded-[24px] p-4 mb-4 relative">
-                <View className="flex-row items-center gap-3 mb-1">
-                  <Mail size={14} color="#64748b" />
-                  <Text className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Email Address</Text>
-                </View>
-                <Text className="text-sm font-bold text-slate-700 ml-7">{profile?.email}</Text>
-              </View>
-
-              <View className="w-full bg-slate-50 rounded-[24px] p-4 mb-4 relative">
-                <View className="flex-row items-center gap-3 mb-1">
-                  <Phone size={14} color="#64748b" />
-                  <Text className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Phone Number</Text>
-                </View>
-                <Text className="text-sm font-bold text-slate-700 ml-7">{profile?.phone}</Text>
-                <TouchableOpacity className="absolute top-4 right-4">
-                  <Edit2 size={14} color="#2563eb" />
+              {/* Phone */}
+              <View className="w-[48%] p-3 bg-slate-50 rounded-xl relative">
+                <Text className="text-[8px] font-bold text-slate-300 uppercase tracking-widest mb-0.5">Phone</Text>
+                <Text className="text-[11px] font-bold text-slate-700" numberOfLines={1}>{profile?.phone}</Text>
+                <TouchableOpacity className="absolute top-2 right-2">
+                  <Edit2 size={10} color="#2563eb" />
                 </TouchableOpacity>
               </View>
 
-              <View className="w-full bg-slate-50 rounded-[24px] p-5 relative mt-2 border border-slate-100">
-                <Text className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-3">Service Location</Text>
-                <View className="flex-row items-start gap-3 pr-8">
-                  <MapPin size={18} color="#f43f5e" />
-                  <Text className="text-xs font-bold text-slate-600 leading-5">
-                    {profile?.businessLocation || 'Business location details not configured'}
-                  </Text>
+              {/* Location (full width) */}
+              <View className="w-full p-3 bg-slate-50 rounded-xl relative">
+                <Text className="text-[8px] font-bold text-slate-300 uppercase tracking-widest mb-0.5">Location</Text>
+                <View className="flex-row items-center gap-1">
+                  <MapPin size={10} color="#f43f5e" />
+                  <Text className="text-[11px] font-bold text-slate-700 flex-1" numberOfLines={1}>{profile?.businessLocation}</Text>
                 </View>
-                <TouchableOpacity className="absolute top-5 right-5">
-                  <Edit2 size={14} color="#2563eb" />
+                <TouchableOpacity className="absolute top-2 right-2">
+                  <Edit2 size={10} color="#2563eb" />
                 </TouchableOpacity>
               </View>
 
-              {/* HOME SERVICE SUPPORT Toggle Card */}
-              <View className="w-full bg-blue-50/20 rounded-[24px] p-5 relative mt-4 border border-blue-100/50 flex-row items-center justify-between">
-                <View className="flex-1 pr-6">
-                  <Text className="text-[10px] font-black text-blue-600 uppercase tracking-widest mb-1.5">HOME SERVICE SUPPORT</Text>
-                  <Text className="text-[10px] font-bold text-slate-500 leading-4">
-                    Offer convenient mobile washing at customer locations
-                  </Text>
+              {/* Home Service Toggle (same as web) */}
+              <View className="w-full p-4 bg-blue-50/40 border border-blue-100/50 rounded-xl flex-row items-center justify-between mt-1">
+                <View className="flex-1 pr-4">
+                  <Text className="text-[10px] font-bold text-blue-600 uppercase tracking-widest">Home Service Support</Text>
+                  <Text className="text-[10px] text-slate-400 mt-0.5">Offer convenient mobile washing at customer locations</Text>
                 </View>
                 <Switch
                   value={profile?.isHomeServiceAvailable || false}
-                  onValueChange={handleHomeServiceToggle}
+                  onValueChange={(val) => handleUpdate('isHomeServiceAvailable', val)}
                   trackColor={{ false: '#cbd5e1', true: '#2563eb' }}
-                  thumbColor={profile?.isHomeServiceAvailable ? '#ffffff' : '#f4f4f5'}
+                  thumbColor="#ffffff"
                 />
               </View>
+
+              {/* ══════════════════════════════════════════════════════════
+                  BUSINESS AVAILABILITY (exact same as web frontend)
+                  Web uses: PATCH /vendor/availability
+                  Fields: isAvailable, reason, unavailableUntil
+                  ══════════════════════════════════════════════════════════ */}
+              <View className="w-full p-4 bg-white border border-slate-100 rounded-xl shadow-sm mt-2">
+                {/* Header row with toggle */}
+                <View className="flex-row items-center justify-between mb-3 pb-3 border-b border-slate-50">
+                  <View className="flex-1 pr-4">
+                    <View className="flex-row items-center gap-2 mb-0.5">
+                      <Calendar size={12} color={availabilityForm.isAvailable ? '#10b981' : '#f43f5e'} />
+                      <Text className="text-[11px] font-bold text-slate-800 uppercase tracking-widest">Business Availability</Text>
+                    </View>
+                    <Text className="text-[10px] text-slate-400 mt-0.5">Temporarily disable new bookings if you're closed</Text>
+                  </View>
+                  <Switch
+                    value={availabilityForm.isAvailable}
+                    onValueChange={(val) => setAvailabilityForm(prev => ({ ...prev, isAvailable: val }))}
+                    trackColor={{ false: '#f43f5e', true: '#10b981' }}
+                    thumbColor="#ffffff"
+                  />
+                </View>
+
+                {/* Show reason & date fields when unavailable (same as web) */}
+                {!availabilityForm.isAvailable && (
+                  <View className="bg-rose-50/30 p-3 rounded-lg border border-rose-100/50 mb-3">
+                    <View className="mb-3">
+                      <Text className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Unavailable Reason</Text>
+                      <TextInput
+                        value={availabilityForm.reason}
+                        onChangeText={(text) => setAvailabilityForm(prev => ({ ...prev, reason: text }))}
+                        placeholder="e.g., Holiday break, Shop closed"
+                        placeholderTextColor="#94a3b8"
+                        className="w-full p-3 bg-white border border-slate-200 rounded-lg text-xs text-slate-900"
+                      />
+                    </View>
+                    <View>
+                      <Text className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Unavailable Until (Optional)</Text>
+                      <TextInput
+                        value={availabilityForm.unavailableUntil}
+                        onChangeText={(text) => setAvailabilityForm(prev => ({ ...prev, unavailableUntil: text }))}
+                        placeholder="YYYY-MM-DD"
+                        placeholderTextColor="#94a3b8"
+                        className="w-full p-3 bg-white border border-slate-200 rounded-lg text-xs text-slate-900"
+                      />
+                    </View>
+                  </View>
+                )}
+
+                {/* Update Availability button */}
+                <View className="flex-row justify-end">
+                  <TouchableOpacity
+                    onPress={handleAvailabilityUpdate}
+                    disabled={availabilityUpdating}
+                    className="bg-slate-900 px-4 py-2.5 rounded-lg flex-row items-center gap-2"
+                  >
+                    {availabilityUpdating && <ActivityIndicator size="small" color="white" />}
+                    <Text className="text-white text-[10px] font-bold uppercase tracking-widest">Update Availability</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </View>
+          </View>
+
+          {/* ══════════════════════════════════════════════════════════
+              SECTION 3: IMAGE GALLERY (exact same as web frontend)
+              Web uses: POST /vendor/gallery, DELETE /vendor/gallery
+              Gallery items: { url, publicId }
+              ══════════════════════════════════════════════════════════ */}
+          <View className="bg-white border border-slate-100 rounded-[32px] p-6 shadow-sm mb-6">
+            {/* Header */}
+            <View className="flex-row items-center justify-between mb-4 pb-3 border-b border-slate-50">
+              <View className="flex-row items-center gap-2 flex-1">
+                <ImageIcon size={14} color="#3b82f6" />
+                <View>
+                  <Text className="text-[12px] font-bold text-slate-800 uppercase tracking-widest">Image Gallery</Text>
+                  <Text className="text-[10px] text-slate-400 mt-0.5">Showcase your best car washes and services to attract more customers.</Text>
+                </View>
+              </View>
+              <TouchableOpacity
+                onPress={handleImageUpload}
+                disabled={galleryUploading}
+                className="bg-blue-50 px-3 py-2 rounded-lg flex-row items-center gap-2"
+              >
+                {galleryUploading ? (
+                  <ActivityIndicator size="small" color="#2563eb" />
+                ) : (
+                  <Upload size={12} color="#2563eb" />
+                )}
+                <Text className="text-[10px] font-bold text-blue-600 uppercase">
+                  {galleryUploading ? 'Uploading...' : 'Upload Photos'}
+                </Text>
+              </TouchableOpacity>
             </View>
 
-            <TouchableOpacity className="w-full mt-8 py-4 bg-slate-900 rounded-2xl items-center shadow-lg shadow-slate-200">
-              <Text className="text-white font-black text-xs uppercase tracking-widest">Update Profile</Text>
-            </TouchableOpacity>
+            {/* Gallery Grid */}
+            {galleryImages.length > 0 ? (
+              <View className="flex-row flex-wrap gap-3">
+                {galleryImages.map((img, index) => (
+                  <View key={img.publicId || index} className="w-[47%] aspect-square rounded-xl overflow-hidden border border-slate-100 bg-slate-50 shadow-sm relative">
+                    <Image source={{ uri: img.url }} className="w-full h-full" resizeMode="cover" />
+                    <TouchableOpacity
+                      onPress={() => handleImageDelete(img.publicId)}
+                      className="absolute top-2 right-2 bg-rose-500 p-2 rounded-full"
+                    >
+                      <Trash2 size={14} color="#ffffff" />
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <View className="items-center py-8 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                <ImageIcon size={24} color="#cbd5e1" />
+                <Text className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-2">No images uploaded yet</Text>
+                <Text className="text-xs text-slate-400 mt-1">Upload images to build your public portfolio</Text>
+              </View>
+            )}
           </View>
+
         </View>
       </ScrollView>
     </SafeAreaView>

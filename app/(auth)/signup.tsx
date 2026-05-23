@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, KeyboardAvoidingView, Platform, Dimensions, StatusBar } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRouter } from 'expo-router';
 import { AppDispatch, RootState } from '../../store';
 import { register, clearError } from '../../store/authSlice';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
-import { UserPlus, ArrowLeft } from 'lucide-react-native';
+import { UserPlus, ArrowLeft, Mail, Phone, Lock, User, AlertCircle } from 'lucide-react-native';
+
+const { height } = Dimensions.get('window');
 
 export default function SignupScreen() {
   const [formData, setFormData] = useState({
@@ -36,51 +38,61 @@ export default function SignupScreen() {
   return (
     <KeyboardAvoidingView 
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      className="flex-1 bg-white"
+      className="flex-1 bg-slate-900"
     >
+      <StatusBar barStyle="light-content" backgroundColor="#0f172a" />
       <ScrollView 
-        contentContainerStyle={{ flexGrow: 1 }}
+        contentContainerStyle={{ minHeight: height }}
         showsVerticalScrollIndicator={false}
+        bounces={false}
       >
-        <View className="flex-1 px-8 pt-20 pb-10">
-          {/* Header */}
-          <View className="mb-10">
-            <TouchableOpacity 
-              onPress={() => router.replace('/')} 
-              className="flex-row items-center gap-2 mb-8 bg-blue-50 self-start px-3 py-2 rounded-xl"
-            >
-              <ArrowLeft size={14} color="#2563eb" />
-              <Text className="text-[10px] font-extrabold text-blue-600 uppercase tracking-widest">Return to Home</Text>
-            </TouchableOpacity>
+        {/* Top Dark Section */}
+        <View className="px-8 pt-16 pb-8">
+          <TouchableOpacity 
+            onPress={() => router.replace('/')} 
+            className="w-10 h-10 bg-white/10 rounded-full items-center justify-center border border-white/10 mb-8"
+            activeOpacity={0.7}
+          >
+            <ArrowLeft size={18} color="#ffffff" />
+          </TouchableOpacity>
 
-            <View className="w-12 h-12 bg-blue-600 rounded-2xl items-center justify-center mb-6 shadow-lg shadow-blue-200">
+          <View className="flex-row items-center gap-4 mb-4">
+            <View className="w-12 h-12 bg-blue-600 rounded-2xl items-center justify-center shadow-lg shadow-blue-500/30 border border-blue-400/30">
               <UserPlus color="white" size={24} />
             </View>
-            <Text className="text-3xl font-bold text-slate-900 tracking-tight">Create Account</Text>
-            <Text className="text-slate-500 text-base mt-2">Join the Chakachak network today</Text>
+            <View>
+              <Text className="text-3xl font-black text-white tracking-tight">Create Account</Text>
+            </View>
           </View>
+          <Text className="text-slate-400 text-sm font-medium">Join the Chakachak network today</Text>
+        </View>
 
+        {/* Bottom White Card */}
+        <View className="flex-1 bg-white rounded-t-[40px] px-8 pt-10 pb-12 shadow-2xl">
           {error && (
-            <View className="bg-red-50 border border-red-100 p-4 rounded-2xl mb-6">
-              <Text className="text-red-600 text-xs font-bold uppercase tracking-widest">{error}</Text>
+            <View className="bg-red-50 border border-red-100 p-4 rounded-2xl mb-8 flex-row items-center gap-3">
+              <AlertCircle size={18} color="#dc2626" />
+              <Text className="text-red-600 text-xs font-bold uppercase tracking-widest flex-1">{error}</Text>
             </View>
           )}
 
-          <View className="space-y-1">
+          <View className="flex-1">
             <Input 
               label="Full Name"
               placeholder="John Doe"
               value={formData.fullName}
               onChangeText={(text) => updateForm('fullName', text)}
+              leftIcon={<User size={20} color="#94a3b8" />}
             />
             
             <Input 
               label="Email Address"
-              placeholder="john@example.com"
+              placeholder="name@example.com"
               value={formData.email}
               onChangeText={(text) => updateForm('email', text)}
               autoCapitalize="none"
               keyboardType="email-address"
+              leftIcon={<Mail size={20} color="#94a3b8" />}
             />
 
             <Input 
@@ -89,6 +101,7 @@ export default function SignupScreen() {
               value={formData.phone}
               onChangeText={(text) => updateForm('phone', text)}
               keyboardType="phone-pad"
+              leftIcon={<Phone size={20} color="#94a3b8" />}
             />
             
             <Input 
@@ -96,34 +109,37 @@ export default function SignupScreen() {
               placeholder="••••••••"
               value={formData.password}
               onChangeText={(text) => updateForm('password', text)}
-              secureTextEntry
+              isPassword
+              leftIcon={<Lock size={20} color="#94a3b8" />}
             />
 
-            <View className="flex-row items-center flex-wrap mb-6 px-1">
-              <Text className="text-slate-400 text-[10px] font-medium leading-4">
+            <View className="flex-row items-center flex-wrap mb-8 mt-2 px-1">
+              <Text className="text-slate-500 text-[11px] font-semibold leading-5">
                 By signing up, you agree to our{' '}
               </Text>
-              <TouchableOpacity>
-                <Text className="text-blue-600 text-[10px] font-bold">Terms of Service</Text>
+              <TouchableOpacity activeOpacity={0.7}>
+                <Text className="text-blue-600 text-[11px] font-bold">Terms of Service</Text>
               </TouchableOpacity>
-              <Text className="text-slate-400 text-[10px] font-medium leading-4"> and </Text>
-              <TouchableOpacity>
-                <Text className="text-blue-600 text-[10px] font-bold">Privacy Policy</Text>
+              <Text className="text-slate-500 text-[11px] font-semibold leading-5"> and </Text>
+              <TouchableOpacity activeOpacity={0.7}>
+                <Text className="text-blue-600 text-[11px] font-bold">Privacy Policy</Text>
               </TouchableOpacity>
             </View>
 
-            <Button 
-              title="Create My Account"
-              onPress={handleSignup}
-              isLoading={isLoading}
-              className="shadow-lg shadow-blue-100 bg-blue-600"
-            />
+            <View className="mt-auto">
+              <Button 
+                title="Create My Account"
+                onPress={handleSignup}
+                isLoading={isLoading}
+                icon={<UserPlus size={18} color="white" />}
+              />
+            </View>
           </View>
 
-          <View className="mt-auto items-center flex-row justify-center pt-10">
-            <Text className="text-slate-400 text-sm font-medium">Already have an account? </Text>
-            <TouchableOpacity onPress={() => router.push('/(auth)/login')}>
-              <Text className="text-slate-900 text-sm font-bold">Sign In</Text>
+          <View className="mt-8 items-center flex-row justify-center">
+            <Text className="text-slate-500 text-xs font-semibold">Already have an account? </Text>
+            <TouchableOpacity onPress={() => router.push('/(auth)/login')} activeOpacity={0.7} className="py-2">
+              <Text className="text-blue-600 text-xs font-bold uppercase tracking-wider">Sign In</Text>
             </TouchableOpacity>
           </View>
         </View>

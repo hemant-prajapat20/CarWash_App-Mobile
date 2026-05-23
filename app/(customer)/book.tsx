@@ -472,7 +472,6 @@ export default function BookServiceScreen() {
                            horizontal 
                            showsHorizontalScrollIndicator={false}
                            contentContainerStyle={{ gap: 12, paddingBottom: 4 }}
-                           className="flex-row"
                          >
                            {customerAddresses.map((a: any) => {
                              const isSelected = homeAddress.address === a.address && homeAddress.city === a.city;

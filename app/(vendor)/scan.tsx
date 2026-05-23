@@ -260,17 +260,21 @@ export default function ScanPlanQR() {
               )}
             </View>
 
-            {/* Action Button */}
-            <TouchableOpacity
-              onPress={handleReset}
-              className={`w-full h-16 rounded-[24px] flex-row items-center justify-center gap-3 shadow-lg ${
-                scanResult ? 'bg-slate-900 shadow-slate-200' : 'bg-rose-600 shadow-rose-200'
-              }`}
-            >
-              <Text className="text-white font-black text-xs uppercase tracking-widest">
-                {scanResult ? 'Scan Another' : 'Try Again'}
-              </Text>
-            </TouchableOpacity>
+            {/* Navigation Buttons */}
+            <View className="flex-row gap-4 mt-6 justify-center">
+              <TouchableOpacity
+                onPress={() => navigation.navigate('(vendor)/plans')}
+                className="flex-1 h-12 bg-blue-600 rounded-[24px] items-center justify-center shadow-lg"
+              >
+                <Text className="text-white font-black text-xs uppercase tracking-widest">View Plans</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => navigation.navigate('(vendor)/profile')}
+                className="flex-1 h-12 bg-slate-900 rounded-[24px] items-center justify-center shadow-lg"
+              >
+                <Text className="text-white font-black text-xs uppercase tracking-widest">Vendor Profile</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       </Modal>

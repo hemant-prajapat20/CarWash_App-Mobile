@@ -71,20 +71,20 @@ export default function VendorLayout() {
         options={{ title: 'Manage Bookings', drawerIcon: ({ color }) => <Inbox size={22} color={color} /> }} 
       />
       <Drawer.Screen 
+        name="plans" 
+        options={{ title: 'Subscription Plans', drawerIcon: ({ color }) => <CreditCard size={22} color={color} /> }} 
+      />
+      <Drawer.Screen 
+        name="scan" 
+        options={{ title: 'Scan Plan QR', drawerIcon: ({ color }) => <QrCode size={22} color={color} /> }} 
+      />
+      <Drawer.Screen 
         name="slots" 
         options={{ title: 'Slot Management', drawerIcon: ({ color }) => <Clock size={22} color={color} /> }} 
       />
       <Drawer.Screen 
         name="services" 
         options={{ title: 'Services & Packages', drawerIcon: ({ color }) => <Package size={22} color={color} /> }} 
-      />
-      <Drawer.Screen 
-        name="plans" 
-        options={{ title: 'Prepaid Plans', drawerIcon: ({ color }) => <CreditCard size={22} color={color} /> }} 
-      />
-      <Drawer.Screen 
-        name="scan" 
-        options={{ title: 'Scan Plan QR', drawerIcon: ({ color }) => <QrCode size={22} color={color} /> }} 
       />
       <Drawer.Screen 
         name="workers" 

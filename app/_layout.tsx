@@ -7,6 +7,7 @@ import { store, RootState, AppDispatch } from '../store';
 import { loadAuth } from '../store/authSlice';
 import "../global.css";
 
+
 function InitialLayout() {
   const { user, token } = useSelector((state: RootState) => state.auth);
   const segments = useSegments();

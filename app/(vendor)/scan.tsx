@@ -90,22 +90,22 @@ export default function ScanPlanQR() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-slate-900" edges={['top']}>
-      {/* Custom Dark Header */}
-      <View className="pt-4 pb-6 px-6 bg-slate-950 flex-row justify-between items-center border-b border-slate-800">
+    <SafeAreaView className="flex-1 bg-blue-600" edges={['top']}>
+      {/* Custom Header */}
+      <View className="pt-3 pb-4 px-6 bg-blue-600 shadow-sm shadow-blue-900/20 flex-row justify-between items-center z-10">
         <View className="flex-row items-center gap-4">
           <TouchableOpacity 
             onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
-            className="w-10 h-10 bg-slate-900 items-center justify-center rounded-xl border border-slate-800"
+            className="w-10 h-10 bg-white/10 items-center justify-center rounded-xl"
           >
             <Menu size={22} color="#ffffff" />
           </TouchableOpacity>
           <View>
             <Text className="text-xl font-black text-white tracking-tighter">QR Scanner</Text>
-            <Text className="text-slate-500 text-[9px] font-bold uppercase tracking-widest">Redeem Wash Pass</Text>
+            <Text className="text-blue-200 text-[9px] font-bold uppercase tracking-widest">Redeem Wash Pass</Text>
           </View>
         </View>
-        <HeaderNotificationIcon role="vendor" />
+        <HeaderNotificationIcon role="vendor" theme="dark" />
       </View>
 
       <View className="flex-1 justify-center items-center relative bg-black">

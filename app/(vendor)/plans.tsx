@@ -184,36 +184,36 @@ export default function VendorPlans() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-blue-600" edges={['top']}>
+      <View className="pt-3 pb-4 px-6 bg-blue-600 shadow-sm shadow-blue-900/20 flex-row justify-between items-center z-10">
+        <View className="flex-row items-center gap-4">
+          <TouchableOpacity 
+            onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
+            className="w-10 h-10 bg-white/10 items-center justify-center rounded-xl"
+          >
+            <Menu size={22} color="#ffffff" />
+          </TouchableOpacity>
+          <View>
+            <Text className="text-xl font-black text-white tracking-tighter">Prepaid Plans</Text>
+            <Text className="text-blue-200 text-[9px] font-bold uppercase tracking-widest">Subscription Suite</Text>
+          </View>
+        </View>
+        <View className="flex-row items-center gap-2">
+          <TouchableOpacity 
+            onPress={openAddModal}
+            className="w-10 h-10 bg-white/10 rounded-xl items-center justify-center shadow-lg shadow-blue-900/20"
+          >
+            <Plus size={20} color="white" />
+          </TouchableOpacity>
+          <HeaderNotificationIcon role="vendor" theme="dark" />
+        </View>
+      </View>
+
       <ScrollView 
         className="flex-1 bg-slate-50"
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        {/* Custom Header */}
-        <View className="pt-4 pb-6 px-6 bg-white shadow-sm shadow-slate-100 flex-row justify-between items-center">
-          <View className="flex-row items-center gap-4">
-            <TouchableOpacity 
-              onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
-              className="w-10 h-10 bg-slate-50 items-center justify-center rounded-xl"
-            >
-              <Menu size={22} color="#0f172a" />
-            </TouchableOpacity>
-            <View>
-              <Text className="text-xl font-black text-slate-900 tracking-tighter">Prepaid Plans</Text>
-              <Text className="text-slate-400 text-[9px] font-bold uppercase tracking-widest">Subscription Suite</Text>
-            </View>
-          </View>
-          <View className="flex-row items-center gap-2">
-            <TouchableOpacity 
-              onPress={openAddModal}
-              className="w-10 h-10 bg-slate-900 rounded-xl items-center justify-center shadow-lg shadow-slate-200"
-            >
-              <Plus size={20} color="white" />
-            </TouchableOpacity>
-            <HeaderNotificationIcon role="vendor" />
-          </View>
-        </View>
 
         <View className="px-6 pb-20 pt-6">
           {plans.length === 0 ? (

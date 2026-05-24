@@ -88,31 +88,19 @@ export default function CustomerProfile() {
         const formData = new FormData();
         const asset = pickerResult.assets[0];
         // @ts-ignore
-        formData.append('avatar', {
+        formData.append('image', {
           uri: asset.uri,
           name: 'avatar.jpg',
           type: 'image/jpeg',
         });
 
-        // Optimistically update the UI
-        dispatch(updateUser({ avatar: asset.uri }));
+        const res = await api.post('/customer/profile-image', formData, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        });
 
-        try {
-          const res = await api.put('/auth/profile', formData, {
-            headers: { 'Content-Type': 'multipart/form-data' },
-          });
-
-          if (res.data.success && res.data.data) {
-            dispatch(updateUser(res.data.data)); // Update with server URL
-            Alert.alert('Success', 'Profile picture updated successfully');
-          }
-        } catch (apiErr: any) {
-          // If backend doesn't support avatar upload yet (404), we gracefully fallback to local storage
-          if (apiErr.response?.status === 404) {
-             Alert.alert('Success', 'Profile picture updated locally.');
-          } else {
-             throw apiErr;
-          }
+        if (res.data.success && res.data.data) {
+          dispatch(updateUser({ avatar: res.data.data }));
+          Alert.alert('Success', 'Profile picture updated successfully');
         }
       } catch (err: any) {
         console.error('Avatar upload failed', err);
@@ -136,6 +124,7 @@ export default function CustomerProfile() {
         setVehicles(res.data.data);
         setIsModalOpen(false);
         setNewVehicle({ make: '', model: '', plateNumber: '' });
+        Alert.alert('Success', 'Vehicle added!');
       }
     } catch (err) {
       Alert.alert('Error', 'Failed to add vehicle');
@@ -156,7 +145,10 @@ export default function CustomerProfile() {
           onPress: async () => {
             try {
               const res = await api.delete(`/customer/vehicles/${id}`);
-              if (res.data.success) setVehicles(res.data.data);
+              if (res.data.success) {
+                setVehicles(res.data.data);
+                Alert.alert('Success', 'Vehicle removed');
+              }
             } catch (err) {
               Alert.alert('Error', 'Failed to remove vehicle');
             }

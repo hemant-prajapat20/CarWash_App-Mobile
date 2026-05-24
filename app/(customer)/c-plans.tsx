@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, FlatList, ActivityIndicator, TouchableOpacity, RefreshControl, Modal, ScrollView, Image } from 'react-native';
-import { Calendar, Clock, MapPin, ChevronRight, Package, Menu, ShieldCheck, Printer, X, Car, Ticket, QrCode, User } from 'lucide-react-native';
+import { Calendar, Clock, MapPin, ChevronRight, Package, Menu, ShieldCheck, Printer, X, Car, Ticket, QrCode, User, CreditCard, History } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
 import QRCode from 'react-native-qrcode-svg';
@@ -15,7 +15,7 @@ export default function MySubscriptions() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<any>(null);
-  
+  const [activeTab, setActiveTab] = useState<'active' | 'completed'>('active');
   const navigation = useNavigation();
   const router = useRouter();
 
@@ -99,7 +99,7 @@ export default function MySubscriptions() {
             </View>
           </View>
 
-          <View className="flex-row items-center justify-between">
+          <View className="flex-row items-center justify-between mb-4">
             <View className="flex-row items-center gap-3">
               <View className="w-8 h-8 bg-white rounded-lg items-center justify-center shadow-sm">
                 <Car size={16} color="#2563eb" />
@@ -117,6 +117,25 @@ export default function MySubscriptions() {
               </Text>
             </View>
           </View>
+
+          <View className="bg-white rounded-xl p-3 border border-slate-100 shadow-sm">
+            <View className="flex-row items-center gap-1.5 mb-2">
+              <History size={12} color="#94a3b8" />
+              <Text className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Usage History</Text>
+            </View>
+            {!item.serviceHistory || item.serviceHistory.length === 0 ? (
+              <Text className="text-[11px] font-semibold text-slate-400 italic">No services used yet.</Text>
+            ) : (
+              <View className="gap-1.5">
+                {item.serviceHistory.map((history: any, idx: number) => (
+                  <View key={idx} className="flex-row justify-between items-center border-b border-slate-50 pb-1.5">
+                    <Text className="text-slate-500 font-semibold text-[11px]">{new Date(history.usedAt).toLocaleDateString()}</Text>
+                    <Text className="text-slate-700 font-black text-[11px]">Service Consumed</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
         </View>
 
         <View className="flex-row justify-between items-center pt-4 border-t border-slate-50">
@@ -127,16 +146,26 @@ export default function MySubscriptions() {
             </Text>
           </View>
 
-          <View className="flex-row items-center gap-2">
-            <View className="bg-slate-900 px-3.5 py-2 rounded-xl flex-row items-center gap-1.5">
-              <QrCode size={12} color="white" />
-              <Text className="text-[9px] font-black text-white uppercase tracking-widest">Show QR</Text>
+          {item.status === 'Active' ? (
+            <View className="flex-row items-center gap-2">
+              <View className="bg-slate-900 px-3.5 py-2 rounded-xl flex-row items-center gap-1.5">
+                <QrCode size={12} color="white" />
+                <Text className="text-[9px] font-black text-white uppercase tracking-widest">Show QR</Text>
+              </View>
             </View>
-          </View>
+          ) : (
+            <Text className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">
+              QR Unavailable
+            </Text>
+          )}
         </View>
       </TouchableOpacity>
     );
   };
+
+  const activePlans = plans.filter((p: any) => p.status === 'Active');
+  const completedPlans = plans.filter((p: any) => p.status !== 'Active');
+  const displayedPlans = activeTab === 'active' ? activePlans : completedPlans;
 
   return (
     <SafeAreaView className="flex-1 bg-blue-600" edges={['top']}>
@@ -174,7 +203,7 @@ export default function MySubscriptions() {
           </View>
         ) : (
           <FlatList 
-            data={plans}
+            data={displayedPlans}
             renderItem={renderPlan}
             keyExtractor={(item: any) => item._id}
             contentContainerStyle={{ paddingBottom: 40 }}
@@ -182,22 +211,57 @@ export default function MySubscriptions() {
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
             ListHeaderComponent={
               <View className="px-6 pt-8 pb-6">
-                <Text className="text-2xl font-black text-slate-900 tracking-tighter mb-1.5">My Subscriptions</Text>
-                <Text className="text-slate-400 text-[10px] font-black uppercase tracking-widest">Manage your prepaid passes</Text>
+                <View className="flex-row items-center gap-2 mb-1.5">
+                  <CreditCard size={20} color="#2563eb" />
+                  <Text className="text-2xl font-black text-slate-900 tracking-tighter">My Subscription Plans</Text>
+                </View>
+                <Text className="text-slate-400 text-[10px] font-black uppercase tracking-widest mb-6">Manage your active and past vehicle service plans</Text>
+
+                {/* Premium Tab Selector */}
+                <View className="flex-row gap-1 bg-slate-100 p-1 rounded-xl">
+                  <TouchableOpacity
+                    onPress={() => setActiveTab('active')}
+                    className={`flex-1 py-2 rounded-lg items-center justify-center transition-all ${
+                      activeTab === 'active' 
+                        ? 'bg-white shadow-sm' 
+                        : ''
+                    }`}
+                  >
+                    <Text className={`text-[9px] font-black uppercase tracking-wider ${activeTab === 'active' ? 'text-slate-900' : 'text-slate-500'}`}>
+                      Running Plans ({activePlans.length})
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => setActiveTab('completed')}
+                    className={`flex-1 py-2 rounded-lg items-center justify-center transition-all ${
+                      activeTab === 'completed' 
+                        ? 'bg-white shadow-sm' 
+                        : ''
+                    }`}
+                  >
+                    <Text className={`text-[9px] font-black uppercase tracking-wider ${activeTab === 'completed' ? 'text-slate-900' : 'text-slate-500'}`}>
+                      Past Plans ({completedPlans.length})
+                    </Text>
+                  </TouchableOpacity>
+                </View>
               </View>
             }
             ListEmptyComponent={
               <View className="flex-1 items-center justify-center pt-10 px-10">
-                 <View className="w-24 h-24 bg-white rounded-[40px] items-center justify-center mb-6 shadow-sm">
-                    <Ticket size={40} color="#cbd5e1" />
+                 <View className="w-20 h-20 bg-blue-50 rounded-3xl items-center justify-center mb-6">
+                    <CreditCard size={32} color="#2563eb" />
                  </View>
-                 <Text className="text-slate-900 font-black text-xl text-center">No Active Passes</Text>
-                 <Text className="text-slate-400 text-[11px] font-bold uppercase tracking-widest mt-2 text-center leading-4">
-                    Unlock massive discounts with prepaid service subscription plans from Chakachak partners.
-                  </Text>
+                 <Text className="text-slate-900 font-black text-lg text-center mb-2">
+                    {activeTab === 'active' ? 'No Active Subscriptions' : 'No Past Subscriptions'}
+                 </Text>
+                 <Text className="text-slate-500 text-xs font-semibold text-center leading-5 mb-8">
+                    {activeTab === 'active' 
+                      ? "You don't have any running subscription plans. Explore vendors to find great prepaid wash deals!" 
+                      : "No completed or expired subscription plans found in your transaction history."}
+                 </Text>
                  <TouchableOpacity 
                    onPress={() => router.replace('/(customer)/search')}
-                   className="mt-8 bg-blue-600 px-6 py-3 rounded-2xl shadow-lg shadow-blue-200"
+                   className="bg-blue-600 px-6 py-3.5 rounded-2xl shadow-lg shadow-blue-200"
                  >
                     <Text className="text-white font-black text-[10px] uppercase tracking-widest">Explore Plans</Text>
                  </TouchableOpacity>

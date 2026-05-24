@@ -27,6 +27,41 @@ export default function MobileVendorProfile() {
   const [buyLoading, setBuyLoading] = useState(false);
   const [vehicle, setVehicle] = useState({ make: '', model: '', plateNumber: '' });
 
+  // Review States
+  const [reviewRating, setReviewRating] = useState(0);
+  const [reviewComment, setReviewComment] = useState('');
+  const [submitReviewLoading, setSubmitReviewLoading] = useState(false);
+  const [reviewError, setReviewError] = useState('');
+
+  const handleSubmitReview = async () => {
+    if (!reviewRating) {
+      setReviewError('Please select a rating');
+      return;
+    }
+    setSubmitReviewLoading(true);
+    setReviewError('');
+    try {
+      const res = await api.post('/customer/reviews', {
+        vendorId,
+        rating: reviewRating,
+        comment: reviewComment
+      });
+      if (res.data.success) {
+        setData((prev: any) => ({
+          ...prev,
+          reviews: [res.data.data, ...prev.reviews]
+        }));
+        setReviewRating(0);
+        setReviewComment('');
+        Alert.alert('Success', 'Review submitted successfully!');
+      }
+    } catch (err: any) {
+      setReviewError(err.response?.data?.message || 'Failed to submit review');
+    } finally {
+      setSubmitReviewLoading(false);
+    }
+  };
+
   const fetchVendorDetails = async () => {
     try {
       const response = await api.get(`/customer/vendors/${vendorId}`);
@@ -424,7 +459,41 @@ export default function MobileVendorProfile() {
                   <Text className="text-[9px] font-black text-slate-500">{reviews.length}</Text>
                 </View>
               </View>
+
+              <View className="mb-6 border-b border-slate-50 pb-6">
+                <Text className="text-xs font-black text-slate-900 uppercase tracking-tight mb-3">Write a Review</Text>
+                <View className="flex-row gap-1 mb-3">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <TouchableOpacity key={star} onPress={() => setReviewRating(star)} className="p-1">
+                      <Star size={24} color={star <= reviewRating ? "#f59e0b" : "#cbd5e1"} fill={star <= reviewRating ? "#f59e0b" : "transparent"} />
+                    </TouchableOpacity>
+                  ))}
+                </View>
+                <TextInput
+                  value={reviewComment}
+                  onChangeText={setReviewComment}
+                  placeholder="Share your experience..."
+                  multiline
+                  numberOfLines={3}
+                  maxLength={300}
+                  className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl text-xs font-medium text-slate-700 min-h-[80px] mb-2"
+                  textAlignVertical="top"
+                />
+                {reviewError ? <Text className="text-[10px] text-rose-600 font-bold mb-3">{reviewError}</Text> : null}
+                <TouchableOpacity
+                  onPress={handleSubmitReview}
+                  disabled={submitReviewLoading}
+                  className="w-full py-3 bg-slate-900 rounded-xl items-center justify-center shadow-sm disabled:opacity-50"
+                >
+                  {submitReviewLoading ? (
+                    <ActivityIndicator size="small" color="white" />
+                  ) : (
+                    <Text className="text-white text-xs font-bold uppercase tracking-widest">Submit Review</Text>
+                  )}
+                </TouchableOpacity>
+              </View>
               
+              <Text className="text-xs font-black text-slate-900 uppercase tracking-tight mb-4">Recent Reviews</Text>
               {reviews.length === 0 ? (
                 <Text className="text-slate-400 font-bold italic text-[11px] text-center py-4">No reviews yet.</Text>
               ) : (

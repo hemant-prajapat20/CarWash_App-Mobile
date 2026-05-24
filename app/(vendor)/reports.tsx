@@ -190,8 +190,9 @@ export default function VendorReports() {
           {/* ========================================================
               TAB CONTENT 1: OVERVIEW
              ======================================================== */}
-          {activeTab === 'all' && (
-            <View className="space-y-6">
+          <View className="space-y-6">
+            {(activeTab === 'all' || activeTab === 'revenue') && (
+              <React.Fragment>
               {/* Revenue Growth chart */}
               <View className="mx-6 bg-white border border-slate-100 rounded-[40px] p-6 shadow-sm">
                 <View className="flex-row justify-between items-center mb-10">
@@ -245,7 +246,11 @@ export default function VendorReports() {
                   </View>
                 </View>
               </View>
+              </React.Fragment>
+            )}
 
+            {activeTab === 'all' && (
+              <React.Fragment>
               {/* Channel Split Card (Online vs Cash) */}
               <View className="mx-6 bg-white border border-slate-100 rounded-[36px] p-6 shadow-sm">
                 <View className="flex-row justify-between items-center mb-6">
@@ -344,13 +349,13 @@ export default function VendorReports() {
                   </View>
                 </ScrollView>
               </View>
-            </View>
-          )}
+              </React.Fragment>
+            )}
 
           {/* ========================================================
               TAB CONTENT 2: REVENUE TRENDS (LEDGER)
              ======================================================== */}
-          {activeTab === 'revenue' && (
+          {(activeTab === 'all' || activeTab === 'revenue') && (
             <View className="mx-6 bg-white border border-slate-100 rounded-[40px] p-6 shadow-sm">
               <View className="mb-6">
                 <Text className="text-sm font-black text-slate-900 uppercase">Monthly Growth Ledger</Text>
@@ -391,7 +396,7 @@ export default function VendorReports() {
           {/* ========================================================
               TAB CONTENT 3: GST COMPLIANCE
              ======================================================== */}
-          {activeTab === 'gst' && (
+          {(activeTab === 'all' || activeTab === 'gst') && (
             <View className="space-y-6">
               {/* Base split stats boxes */}
               <View className="mx-6 bg-white border border-slate-100 rounded-[36px] p-6 shadow-sm space-y-4">
@@ -489,7 +494,7 @@ export default function VendorReports() {
           {/* ========================================================
               TAB CONTENT 4: PACKAGES & SERVICES
              ======================================================== */}
-          {activeTab === 'packages' && (
+          {(activeTab === 'all' || activeTab === 'packages') && (
             <View className="space-y-6">
               {/* Popular Package Info Card */}
               <View className="mx-6 bg-white border border-slate-100 rounded-[36px] p-6 shadow-sm flex-row items-center gap-4">
@@ -541,7 +546,7 @@ export default function VendorReports() {
           {/* ========================================================
               TAB CONTENT 5: PATRONS (CUSTOMERS)
              ======================================================== */}
-          {activeTab === 'customers' && (
+          {(activeTab === 'all' || activeTab === 'customers') && (
             <View className="mx-6 bg-white border border-slate-100 rounded-[40px] p-6 shadow-sm">
               <View className="mb-6">
                 <Text className="text-sm font-black text-slate-900 uppercase">Top Patrons Leaderboard</Text>
@@ -577,7 +582,7 @@ export default function VendorReports() {
           {/* ========================================================
               TAB CONTENT 6: SUBSCRIPTIONS
              ======================================================== */}
-          {activeTab === 'subscriptions' && (
+          {(activeTab === 'all' || activeTab === 'subscriptions') && (
             <View className="mx-6 bg-white border border-slate-100 rounded-[40px] p-6 shadow-sm">
               <View className="mb-6">
                 <Text className="text-sm font-black text-slate-900 uppercase">Active Plans Ledger</Text>
@@ -634,6 +639,7 @@ export default function VendorReports() {
               </ScrollView>
             </View>
           )}
+          </View>
 
         </View>
       </ScrollView>

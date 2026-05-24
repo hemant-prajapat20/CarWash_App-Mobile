@@ -6,7 +6,7 @@ import { useDispatch } from 'react-redux';
 import { logout } from '../../store/authSlice';
 import { router } from 'expo-router';
 import { 
-  Home, Search, CalendarCheck, History, User, LogOut, Bell, Waves, Ticket
+  Home, Search, CalendarCheck, History, User, LogOut, Bell, Waves, Ticket, CreditCard
 } from 'lucide-react-native';
 
 function CustomDrawerContent(props: any) {
@@ -67,7 +67,7 @@ export default function CustomerLayout() {
     >
       <Drawer.Screen 
         name="search" 
-        options={{ title: 'Explore Centers', drawerIcon: ({ color }) => <Search size={18} color={color} /> }} 
+        options={{ title: 'Search Vendors', drawerIcon: ({ color }) => <Search size={18} color={color} /> }} 
       />
       <Drawer.Screen 
         name="book" 
@@ -82,7 +82,7 @@ export default function CustomerLayout() {
       />
       <Drawer.Screen 
         name="c-plans" 
-        options={{ title: 'My Passes', drawerIcon: ({ color }) => <Ticket size={18} color={color} /> }} 
+        options={{ title: 'My Plans', drawerIcon: ({ color }) => <CreditCard size={18} color={color} /> }} 
       />
       <Drawer.Screen 
         name="c-notifications" 
@@ -93,7 +93,7 @@ export default function CustomerLayout() {
       />
       <Drawer.Screen 
         name="c-profile" 
-        options={{ title: 'My Profile', drawerIcon: ({ color }) => <User size={18} color={color} /> }} 
+        options={{ title: 'Profile Settings', drawerIcon: ({ color }) => <User size={18} color={color} /> }} 
       />
       <Drawer.Screen 
         name="vendor/[vendorId]" 

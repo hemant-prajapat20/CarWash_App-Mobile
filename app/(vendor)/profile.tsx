@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Alert, TextInput, Switch, Image, Modal } from 'react-native';
-import { MapPin, Edit2, Globe, Mail, Phone, ShieldCheck, Menu, Calendar, Clock, Plus, Trash2, X, Save, Upload, Image as ImageIcon } from 'lucide-react-native';
+import { MapPin, Edit2, Globe, Mail, Phone, ShieldCheck, Menu, Calendar, Clock, Plus, Trash2, X, Save, Upload, Image as ImageIcon, Camera } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import api from '../../services/api';
 import { useNavigation } from 'expo-router';
@@ -18,6 +18,8 @@ export default function VendorProfile() {
   const [profile, setProfile] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [editMode, setEditMode] = useState(false);
+  const [formData, setFormData] = useState<any>({});
 
   // ─── Business Availability (matches web: PATCH /vendor/availability) ───
   const [availabilityForm, setAvailabilityForm] = useState({
@@ -30,6 +32,10 @@ export default function VendorProfile() {
   // ─── Image Gallery (matches web: POST/DELETE /vendor/gallery) ───
   const [galleryImages, setGalleryImages] = useState<GalleryImage[]>([]);
   const [galleryUploading, setGalleryUploading] = useState(false);
+  const [selectedImage, setSelectedImage] = useState<GalleryImage | null>(null);
+  
+  // ─── Avatar Upload (matches web: POST /vendor/profile-image) ───
+  const [avatarUploading, setAvatarUploading] = useState(false);
 
   useEffect(() => {
     fetchProfile();
@@ -41,6 +47,12 @@ export default function VendorProfile() {
       if (res.data.success) {
         const data = res.data.data;
         setProfile(data);
+        setFormData({
+          companyName: data.companyName || '',
+          email: data.email || '',
+          phone: data.phone || '',
+          businessLocation: data.businessLocation || ''
+        });
         // Sync availability form from profile (same logic as web)
         if (data.availability) {
           setAvailabilityForm({
@@ -61,7 +73,7 @@ export default function VendorProfile() {
     }
   };
 
-  // ─── Profile field update ───
+  // ─── Profile field update (single field) ───
   const handleUpdate = async (field: string, value: any) => {
     setSaving(true);
     try {
@@ -72,6 +84,67 @@ export default function VendorProfile() {
       Alert.alert('Error', 'Update failed');
     } finally {
       setSaving(false);
+    }
+  };
+
+  // ─── Save full profile details (matches web) ───
+  const handleSaveProfile = async () => {
+    setSaving(true);
+    try {
+      const res = await api.put('/vendor/profile', formData);
+      if (res.data.success) {
+        setProfile(res.data.data);
+        setEditMode(false);
+        Alert.alert('Success', 'Profile details updated');
+      }
+    } catch (err: any) {
+      Alert.alert('Error', err.response?.data?.message || 'Update failed');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // ─── Avatar Image Upload (web uses: POST /vendor/profile-image) ───
+  const handleAvatarUpload = async () => {
+    const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permissionResult.granted) {
+      Alert.alert('Permission required', 'Please grant media library permissions.');
+      return;
+    }
+
+    const pickerResult = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    });
+
+    if (!pickerResult.canceled && pickerResult.assets && pickerResult.assets.length > 0) {
+      setAvatarUploading(true);
+      try {
+        const formData = new FormData();
+        const asset = pickerResult.assets[0];
+        // @ts-ignore
+        formData.append('image', {
+          uri: asset.uri,
+          name: 'avatar.jpg',
+          type: 'image/jpeg',
+        } as any);
+
+        const res = await api.post('/vendor/profile-image', formData, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        });
+
+        if (res.data.success) {
+          setProfile((prev: any) => ({ ...prev, avatar: res.data.data }));
+          Alert.alert('Success', 'Profile image updated');
+        }
+      } catch (err: any) {
+        console.error('Avatar upload failed', err);
+        Alert.alert('Error', err.response?.data?.message || 'Failed to upload profile image');
+      } finally {
+        setAvatarUploading(false);
+      }
     }
   };
 
@@ -147,6 +220,7 @@ export default function VendorProfile() {
             if (res.data.success) {
               setProfile((prev: any) => ({ ...prev, gallery: res.data.data }));
               setGalleryImages(res.data.data);
+              setSelectedImage(null);
               Alert.alert('Success', 'Image deleted');
             }
           } catch (err: any) {
@@ -169,27 +243,28 @@ export default function VendorProfile() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={['top']}>
-      <ScrollView className="flex-1 bg-slate-50" showsVerticalScrollIndicator={false}>
-        {/* ══════ Header ══════ */}
-        <View className="pt-4 pb-6 px-6 bg-white shadow-sm shadow-slate-100 flex-row justify-between items-center">
-          <View className="flex-row items-center gap-4">
-            <TouchableOpacity
-              onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
-              className="w-10 h-10 bg-slate-50 items-center justify-center rounded-xl"
-            >
-              <Menu size={22} color="#0f172a" />
-            </TouchableOpacity>
-            <View>
-              <Text className="text-xl font-black text-slate-900 tracking-tighter">Business Profile</Text>
-              <Text className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Account & company settings</Text>
-            </View>
-          </View>
-          <View className="flex-row items-center gap-3">
-            {saving && <ActivityIndicator size="small" color="#2563eb" />}
-            <HeaderNotificationIcon role="vendor" />
+    <SafeAreaView className="flex-1 bg-blue-600" edges={['top']}>
+      {/* ══════ Header ══════ */}
+      <View className="pt-3 pb-4 px-6 bg-blue-600 shadow-sm shadow-blue-900/20 flex-row justify-between items-center z-10">
+        <View className="flex-row items-center gap-4">
+          <TouchableOpacity
+            onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
+            className="w-10 h-10 bg-white/10 items-center justify-center rounded-xl"
+          >
+            <Menu size={22} color="#ffffff" />
+          </TouchableOpacity>
+          <View>
+            <Text className="text-xl font-black text-white tracking-tighter">Business Profile</Text>
+            <Text className="text-[10px] font-bold text-blue-200 uppercase tracking-widest">Account & company settings</Text>
           </View>
         </View>
+        <View className="flex-row items-center gap-3">
+          {saving && <ActivityIndicator size="small" color="#ffffff" />}
+          <HeaderNotificationIcon role="vendor" theme="dark" />
+        </View>
+      </View>
+
+      <ScrollView className="flex-1 bg-slate-50" showsVerticalScrollIndicator={false}>
 
         <View className="px-6 pb-20">
 
@@ -197,12 +272,25 @@ export default function VendorProfile() {
               SECTION 1: Profile Identity Card (same as web)
               ══════════════════════════════════════════════════════════ */}
           <View className="bg-white border border-slate-100 rounded-[32px] p-8 shadow-sm items-center mb-4 mt-6">
-            <View className="w-16 h-16 bg-slate-50 rounded-xl items-center justify-center border-2 border-white shadow-sm mb-3 overflow-hidden">
-              {profile?.companyName ? (
-                <Text className="text-2xl font-black text-slate-300">{profile.companyName.charAt(0)}</Text>
-              ) : (
-                <Globe size={24} color="#cbd5e1" />
-              )}
+            <View className="relative mb-3">
+              <TouchableOpacity 
+                onPress={handleAvatarUpload}
+                disabled={avatarUploading}
+                className="w-16 h-16 bg-slate-50 rounded-xl items-center justify-center border-2 border-white shadow-sm overflow-hidden"
+              >
+                {avatarUploading ? (
+                  <ActivityIndicator size="small" color="#2563eb" />
+                ) : profile?.avatar ? (
+                  <Image source={{ uri: profile.avatar }} className="w-full h-full" />
+                ) : profile?.companyName ? (
+                  <Text className="text-2xl font-black text-slate-300">{profile.companyName.charAt(0)}</Text>
+                ) : (
+                  <Globe size={24} color="#cbd5e1" />
+                )}
+              </TouchableOpacity>
+              <View className="absolute -bottom-1 -right-1 w-6 h-6 bg-blue-600 rounded-full items-center justify-center border-2 border-white shadow-sm pointer-events-none">
+                <Camera size={10} color="#ffffff" />
+              </View>
             </View>
             <Text className="text-[13px] font-bold text-slate-900 text-center">{profile?.companyName}</Text>
             <View className="flex-row items-center justify-center gap-1 mt-1">
@@ -215,19 +303,44 @@ export default function VendorProfile() {
               SECTION 2: Business Details (same as web)
               ══════════════════════════════════════════════════════════ */}
           <View className="bg-white border border-slate-100 rounded-[32px] p-6 shadow-sm mb-4">
-            <Text className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-4">Business Details</Text>
+            <View className="flex-row items-center justify-between mb-4">
+              <Text className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Business Details</Text>
+              <TouchableOpacity
+                onPress={() => editMode ? handleSaveProfile() : setEditMode(true)}
+                className="flex-row items-center gap-1"
+              >
+                {saving ? (
+                  <ActivityIndicator size="small" color="#2563eb" />
+                ) : editMode ? (
+                  <>
+                    <Save size={10} color="#2563eb" />
+                    <Text className="text-[10px] font-bold text-blue-600 uppercase tracking-widest">Save</Text>
+                  </>
+                ) : (
+                  <>
+                    <Edit2 size={10} color="#2563eb" />
+                    <Text className="text-[10px] font-bold text-blue-600 uppercase tracking-widest">Edit</Text>
+                  </>
+                )}
+              </TouchableOpacity>
+            </View>
 
             <View className="flex-row flex-wrap gap-2.5">
               {/* Company */}
               <View className="w-[48%] p-3 bg-slate-50 rounded-xl relative">
                 <Text className="text-[8px] font-bold text-slate-300 uppercase tracking-widest mb-0.5">Company</Text>
-                <Text className="text-[11px] font-bold text-slate-700" numberOfLines={1}>{profile?.companyName}</Text>
-                <TouchableOpacity className="absolute top-2 right-2">
-                  <Edit2 size={10} color="#2563eb" />
-                </TouchableOpacity>
+                {editMode ? (
+                  <TextInput
+                    value={formData.companyName}
+                    onChangeText={(text) => setFormData({...formData, companyName: text})}
+                    className="text-[11px] font-bold text-slate-700 bg-white border border-slate-200 rounded px-1.5 py-0.5"
+                  />
+                ) : (
+                  <Text className="text-[11px] font-bold text-slate-700" numberOfLines={1}>{profile?.companyName}</Text>
+                )}
               </View>
 
-              {/* Business ID */}
+              {/* Business ID (Read Only) */}
               <View className="w-[48%] p-3 bg-slate-50 rounded-xl">
                 <Text className="text-[8px] font-bold text-slate-300 uppercase tracking-widest mb-0.5">Business ID</Text>
                 <Text className="text-[11px] font-bold text-slate-700 font-mono" numberOfLines={1}>{profile?.vendorId}</Text>
@@ -236,16 +349,32 @@ export default function VendorProfile() {
               {/* Email */}
               <View className="w-[48%] p-3 bg-slate-50 rounded-xl">
                 <Text className="text-[8px] font-bold text-slate-300 uppercase tracking-widest mb-0.5">Email</Text>
-                <Text className="text-[11px] font-bold text-slate-700" numberOfLines={1}>{profile?.email}</Text>
+                {editMode ? (
+                  <TextInput
+                    value={formData.email}
+                    onChangeText={(text) => setFormData({...formData, email: text})}
+                    autoCapitalize="none"
+                    keyboardType="email-address"
+                    className="text-[11px] font-bold text-slate-700 bg-white border border-slate-200 rounded px-1.5 py-0.5"
+                  />
+                ) : (
+                  <Text className="text-[11px] font-bold text-slate-700" numberOfLines={1}>{profile?.email}</Text>
+                )}
               </View>
 
               {/* Phone */}
               <View className="w-[48%] p-3 bg-slate-50 rounded-xl relative">
                 <Text className="text-[8px] font-bold text-slate-300 uppercase tracking-widest mb-0.5">Phone</Text>
-                <Text className="text-[11px] font-bold text-slate-700" numberOfLines={1}>{profile?.phone}</Text>
-                <TouchableOpacity className="absolute top-2 right-2">
-                  <Edit2 size={10} color="#2563eb" />
-                </TouchableOpacity>
+                {editMode ? (
+                  <TextInput
+                    value={formData.phone}
+                    onChangeText={(text) => setFormData({...formData, phone: text})}
+                    keyboardType="phone-pad"
+                    className="text-[11px] font-bold text-slate-700 bg-white border border-slate-200 rounded px-1.5 py-0.5"
+                  />
+                ) : (
+                  <Text className="text-[11px] font-bold text-slate-700" numberOfLines={1}>{profile?.phone}</Text>
+                )}
               </View>
 
               {/* Location (full width) */}
@@ -253,11 +382,16 @@ export default function VendorProfile() {
                 <Text className="text-[8px] font-bold text-slate-300 uppercase tracking-widest mb-0.5">Location</Text>
                 <View className="flex-row items-center gap-1">
                   <MapPin size={10} color="#f43f5e" />
-                  <Text className="text-[11px] font-bold text-slate-700 flex-1" numberOfLines={1}>{profile?.businessLocation}</Text>
+                  {editMode ? (
+                    <TextInput
+                      value={formData.businessLocation}
+                      onChangeText={(text) => setFormData({...formData, businessLocation: text})}
+                      className="text-[11px] font-bold text-slate-700 bg-white border border-slate-200 rounded px-1.5 py-0.5 flex-1"
+                    />
+                  ) : (
+                    <Text className="text-[11px] font-bold text-slate-700 flex-1" numberOfLines={1}>{profile?.businessLocation}</Text>
+                  )}
                 </View>
-                <TouchableOpacity className="absolute top-2 right-2">
-                  <Edit2 size={10} color="#2563eb" />
-                </TouchableOpacity>
               </View>
 
               {/* Home Service Toggle (same as web) */}
@@ -373,15 +507,14 @@ export default function VendorProfile() {
             {galleryImages.length > 0 ? (
               <View className="flex-row flex-wrap gap-3">
                 {galleryImages.map((img, index) => (
-                  <View key={img.publicId || index} className="w-[47%] aspect-square rounded-xl overflow-hidden border border-slate-100 bg-slate-50 shadow-sm relative">
+                  <TouchableOpacity 
+                    key={img.publicId || index} 
+                    onPress={() => setSelectedImage(img)}
+                    className="w-[47%] aspect-square rounded-xl overflow-hidden border border-slate-100 bg-slate-50 shadow-sm relative"
+                  >
                     <Image source={{ uri: img.url }} className="w-full h-full" resizeMode="cover" />
-                    <TouchableOpacity
-                      onPress={() => handleImageDelete(img.publicId)}
-                      className="absolute top-2 right-2 bg-rose-500 p-2 rounded-full"
-                    >
-                      <Trash2 size={14} color="#ffffff" />
-                    </TouchableOpacity>
-                  </View>
+                    <View className="absolute inset-0 bg-slate-900/10" />
+                  </TouchableOpacity>
                 ))}
               </View>
             ) : (
@@ -395,6 +528,51 @@ export default function VendorProfile() {
 
         </View>
       </ScrollView>
+
+      {/* Lightbox Modal (matches web) */}
+      <Modal visible={!!selectedImage} transparent={true} animationType="fade">
+        <View className="flex-1 bg-slate-900/95 justify-center items-center">
+          <SafeAreaView className="flex-1 w-full relative">
+            <View className="flex-row items-center justify-between px-6 py-4 absolute top-10 left-0 right-0 z-50">
+              <TouchableOpacity
+                onPress={() => {
+                  if (selectedImage?.publicId) {
+                    handleImageDelete(selectedImage.publicId);
+                  }
+                }}
+                disabled={saving}
+                className="bg-slate-800/80 px-4 py-2 rounded-xl flex-row items-center gap-2"
+              >
+                {saving ? (
+                  <ActivityIndicator size="small" color="#f43f5e" />
+                ) : (
+                  <Trash2 size={16} color="#f43f5e" />
+                )}
+                <Text className="text-[12px] font-bold text-rose-500 uppercase tracking-widest">
+                  Delete
+                </Text>
+              </TouchableOpacity>
+              
+              <TouchableOpacity
+                onPress={() => setSelectedImage(null)}
+                className="bg-slate-800/80 p-2 rounded-xl"
+              >
+                <X size={24} color="#ffffff" />
+              </TouchableOpacity>
+            </View>
+            
+            {selectedImage && (
+              <View className="flex-1 justify-center items-center px-4">
+                <Image 
+                  source={{ uri: selectedImage.url }} 
+                  className="w-full h-[70%]" 
+                  resizeMode="contain" 
+                />
+              </View>
+            )}
+          </SafeAreaView>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }

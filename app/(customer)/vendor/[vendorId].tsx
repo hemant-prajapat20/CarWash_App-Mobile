@@ -217,7 +217,17 @@ export default function MobileVendorProfile() {
   }
 
   const { vendor, services, slots, reviews } = data;
-  const startingPrice = services.length > 0 ? Math.min(...services.map((s: any) => s.price)) : 499;
+  const startingPrice = services.length > 0 ? Math.min(...services.map((s: any) => s.price)) : 0;
+
+  const formatAMPM = (timeStr: string) => {
+    if (!timeStr) return '';
+    const [hourStr, minStr] = timeStr.split(':');
+    let hour = parseInt(hourStr);
+    const ampm = hour >= 12 ? 'PM' : 'AM';
+    hour = hour % 12;
+    hour = hour ? hour : 12;
+    return `${hour.toString().padStart(2, '0')}:${minStr} ${ampm}`;
+  };
 
   return (
     <SafeAreaView className="flex-1 bg-white" edges={['top']}>
@@ -244,43 +254,43 @@ export default function MobileVendorProfile() {
       >
         <View className="p-6">
           {/* Hero Header Card */}
-          <View className="bg-white border border-slate-100 rounded-[40px] p-6 shadow-sm mb-6">
-            <View className="flex-row items-center gap-5 mb-6">
-              <View className="w-24 h-24 bg-slate-50 rounded-[30px] border-4 border-white shadow-lg overflow-hidden shrink-0">
+          <View className="bg-white border border-slate-100 rounded-[40px] p-6 sm:p-8 shadow-sm mb-6">
+            <View className="flex-row items-center gap-5 mb-4">
+              <View className="w-24 h-24 bg-slate-50 rounded-[24px] border-4 border-white shadow-lg overflow-hidden shrink-0">
                 {vendor.avatar ? (
                   <Image source={{ uri: vendor.avatar }} className="w-full h-full object-cover" />
                 ) : (
                   <View className="w-full h-full flex items-center justify-center bg-blue-50">
-                    <Text className="text-blue-600 text-3xl font-black">{vendor.companyName?.charAt(0) || 'V'}</Text>
+                    <Text className="text-blue-600 text-3xl font-bold">{vendor.companyName?.charAt(0) || 'V'}</Text>
                   </View>
                 )}
               </View>
               <View className="flex-1">
-                <View className="flex-row items-center gap-1.5 mb-1">
-                  <Text className="text-xl font-black text-slate-900 tracking-tighter" numberOfLines={1}>{vendor.companyName}</Text>
-                  <ShieldCheck size={18} color="#10b981" />
+                <View className="flex-row items-center gap-2 mb-1">
+                  <Text className="text-2xl font-bold text-slate-900 tracking-tight" numberOfLines={1}>{vendor.companyName}</Text>
+                  <ShieldCheck size={20} color="#10b981" />
                 </View>
-                <Text className="text-xs font-bold text-slate-400 uppercase tracking-widest">{vendor.fullName}</Text>
+                <Text className="text-sm font-medium text-slate-500 mb-2">{vendor.fullName}</Text>
               </View>
             </View>
 
-            <View className="flex-row flex-wrap gap-3 mb-6">
-              <View className="bg-slate-50 px-3 py-2 rounded-2xl flex-row items-center gap-2 border border-slate-100 flex-1 min-w-[120px]">
-                <MapPin size={12} color="#94a3b8" />
-                <Text className="text-[10px] font-bold text-slate-600" numberOfLines={1}>{vendor.businessLocation}</Text>
+            <View className="flex-row flex-wrap gap-2 mb-6">
+              <View className="bg-slate-50 px-3 py-1.5 rounded-xl flex-row items-center gap-1.5 border border-slate-100">
+                <MapPin size={14} color="#94a3b8" />
+                <Text className="text-xs font-semibold text-slate-600" numberOfLines={1}>{vendor.businessLocation}</Text>
               </View>
-              <View className="bg-amber-50 px-3 py-2 rounded-2xl flex-row items-center gap-2 border border-amber-100">
-                <Star size={12} color="#f59e0b" fill="#f59e0b" />
-                <Text className="text-[10px] font-black text-amber-700">4.8 Rating</Text>
+              <View className="bg-amber-50 px-3 py-1.5 rounded-xl flex-row items-center gap-1.5 border border-amber-100">
+                <Star size={14} color="#f59e0b" fill="#f59e0b" />
+                <Text className="text-xs font-semibold text-amber-700">4.8 Rating</Text>
               </View>
-              <View className="bg-blue-50 px-3 py-2 rounded-2xl flex-row items-center gap-2 border border-blue-100">
-                <Clock size={12} color="#2563eb" />
-                <Text className="text-[10px] font-black text-blue-700">{slots.length} Slots</Text>
+              <View className="bg-blue-50 px-3 py-1.5 rounded-xl flex-row items-center gap-1.5 border border-blue-100">
+                <Clock size={14} color="#3b82f6" />
+                <Text className="text-xs font-semibold text-blue-700">{slots.length} Slots</Text>
               </View>
               {vendor.availability && vendor.availability.isAvailable === false && (
-                <View className="bg-rose-50 px-3 py-2 rounded-2xl flex-row items-center gap-2 border border-rose-100">
-                  <Info size={12} color="#f43f5e" />
-                  <Text className="text-[10px] font-black text-rose-700">{vendor.availability.reason || 'Temporarily Closed'}</Text>
+                <View className="bg-rose-50 px-3 py-1.5 rounded-xl flex-row items-center gap-1.5 border border-rose-100">
+                  <Info size={14} color="#f43f5e" />
+                  <Text className="text-xs font-semibold text-rose-700">{vendor.availability.reason || 'Temporarily Closed'}</Text>
                 </View>
               )}
             </View>
@@ -288,140 +298,60 @@ export default function MobileVendorProfile() {
             <TouchableOpacity 
               onPress={() => vendor.availability?.isAvailable !== false && router.push(`/(customer)/book?vendor=${vendor._id}` as any)}
               disabled={vendor.availability?.isAvailable === false}
-              className={`w-full py-5 rounded-[24px] flex-row items-center justify-center gap-2 shadow-lg ${
+              className={`w-full py-3.5 rounded-xl flex-row items-center justify-center gap-2 shadow-lg ${
                 vendor.availability?.isAvailable === false 
                   ? 'bg-slate-300 shadow-none' 
-                  : 'bg-blue-600 shadow-blue-100'
+                  : 'bg-blue-600 shadow-blue-200'
               }`}
             >
-              <Text className="text-white text-xs font-black uppercase tracking-widest">
+              <Text className="text-white text-base font-bold">
                 {vendor.availability?.isAvailable === false ? 'Unavailable' : 'Book Appointment'}
               </Text>
-              {vendor.availability?.isAvailable !== false && <ChevronRight size={18} color="white" />}
+              {vendor.availability?.isAvailable !== false && <ChevronRight size={16} color="white" />}
             </TouchableOpacity>
-            <Text className="text-center text-[9px] font-black text-slate-400 uppercase tracking-widest mt-4">
-              Packages from ₹{startingPrice}
+            <Text className="text-center text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-3">
+              Services from ₹{startingPrice}
             </Text>
           </View>
 
-          {/* Vendor Gallery Section */}
-          {vendor.gallery && vendor.gallery.length > 0 && (
-            <View className="bg-white border border-slate-100 rounded-[40px] p-8 shadow-sm mb-6">
-              <View className="flex-row items-center justify-between mb-6">
-                <View className="flex-row items-center gap-2">
-                  <ImageIcon size={20} color="#3b82f6" />
-                  <Text className="text-sm font-black text-slate-900 uppercase tracking-tight">Image Gallery</Text>
-                </View>
-                <View className="bg-slate-50 px-2.5 py-1 rounded-lg">
-                  <Text className="text-[10px] font-black text-slate-500 uppercase">{vendor.gallery.length}</Text>
-                </View>
-              </View>
-              
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row -mx-4 px-4">
-                {vendor.gallery.map((img: any) => (
-                  <View key={img.publicId} className="w-[160px] h-[160px] rounded-[24px] overflow-hidden border border-slate-100 bg-slate-50 mr-4 shadow-sm">
-                    <Image source={{ uri: img.url }} className="w-full h-full" resizeMode="cover" />
-                  </View>
-                ))}
-              </ScrollView>
-            </View>
-          )}
-
-          {/* Subscription Plans Section */}
-          {plans.length > 0 && (
-            <View className="bg-white border border-slate-100 rounded-[40px] p-8 shadow-sm mb-6">
-              <View className="mb-6">
-                <Text className="text-sm font-black text-slate-900 uppercase tracking-tight">Prepaid wash plans</Text>
-                <Text className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">Buy once, redeem multiple times</Text>
-              </View>
-
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row -mx-4 px-4">
-                {plans.map((plan: any) => (
-                  <View 
-                    key={plan._id} 
-                    className="w-[280px] bg-slate-50 border border-slate-100 rounded-[32px] p-6 mr-4 relative overflow-hidden flex justify-between"
-                  >
-                    <View className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 to-indigo-500" />
-                    
-                    <View>
-                      <View className="flex-row justify-between items-start mb-3">
-                        <View className="bg-blue-50 px-2.5 py-1 rounded-lg">
-                          <Text className="text-[8px] font-black text-blue-600 uppercase tracking-widest">
-                            {plan.tenure.value} {plan.tenure.unit}
-                          </Text>
-                        </View>
-                        <Text className="text-lg font-black text-slate-900">₹{plan.price}</Text>
-                      </View>
-
-                      <Text className="text-[15px] font-black text-slate-900 leading-tight mb-2" numberOfLines={1}>
-                        {plan.title}
-                      </Text>
-                      <Text className="text-xs font-medium text-slate-500 leading-relaxed mb-4" numberOfLines={3}>
-                        {plan.description}
-                      </Text>
-
-                      <View className="flex-row items-center gap-2 bg-emerald-50/50 border border-emerald-100/50 rounded-xl px-3 py-2 mb-4">
-                        <CheckCircle2 size={13} color="#10b981" />
-                        <Text className="text-[10px] font-black text-emerald-700 uppercase tracking-wider">
-                          {plan.servicesIncluded} Services Included
-                        </Text>
-                      </View>
-                    </View>
-
-                    <TouchableOpacity
-                      onPress={() => {
-                        setSelectedPlan(plan);
-                        setVehicle({ make: '', model: '', plateNumber: '' });
-                      }}
-                      className="w-full py-3.5 bg-slate-900 rounded-2xl items-center justify-center flex-row gap-2 shadow-sm"
-                    >
-                      <CreditCard size={14} color="white" />
-                      <Text className="text-white text-[10px] font-black uppercase tracking-widest">Buy This Plan</Text>
-                    </TouchableOpacity>
-                  </View>
-                ))}
-              </ScrollView>
-            </View>
-          )}
-
           {/* Services Section */}
-          <View className="bg-white border border-slate-100 rounded-[40px] p-8 shadow-sm mb-6">
-            <View className="flex-row items-center justify-between mb-8">
-              <Text className="text-sm font-black text-slate-900 uppercase tracking-tight">Service Packages</Text>
-              <View className="bg-slate-50 px-2.5 py-1 rounded-lg">
-                <Text className="text-[10px] font-black text-slate-500 uppercase">{services.length}</Text>
+          <View className="bg-white border border-slate-100 rounded-[40px] p-6 shadow-sm mb-6">
+            <View className="flex-row items-center mb-6 gap-2">
+              <Text className="text-lg font-bold text-slate-900">Service Packages</Text>
+              <View className="bg-slate-100 px-2 py-0.5 rounded-md">
+                <Text className="text-xs font-semibold text-slate-600">{services.length}</Text>
               </View>
             </View>
 
             {services.length === 0 ? (
-              <Text className="text-slate-400 font-bold italic text-xs text-center py-4">No services listed.</Text>
+              <Text className="text-slate-400 italic text-sm text-center py-4">No services configured by this vendor.</Text>
             ) : (
-              <View className="gap-5">
+              <View className="gap-4">
                 {services.map((service: any) => (
-                  <View key={service._id} className="p-6 bg-slate-50 rounded-[32px] border border-slate-100">
-                    <View className="flex-row justify-between items-start mb-4">
+                  <View key={service._id} className="p-5 border border-slate-100 rounded-2xl">
+                    <View className="flex-row justify-between items-start mb-3">
                       <View className="flex-1 pr-4">
-                        <Text className="text-[15px] font-black text-slate-900" numberOfLines={1}>{service.name}</Text>
-                        <View className="bg-blue-600 px-2 py-0.5 rounded mt-2 self-start">
-                          <Text className="text-[8px] font-black text-white uppercase tracking-widest">{service.category}</Text>
+                        <Text className="text-[15px] font-bold text-slate-900">{service.name}</Text>
+                        <View className="bg-blue-50 px-2 py-1 rounded-md mt-1 self-start">
+                          <Text className="text-xs font-semibold text-blue-600">{service.category}</Text>
                         </View>
                       </View>
                       <View className="items-end">
-                        <Text className="text-xl font-black text-emerald-600">₹{service.price}</Text>
+                        <Text className="text-lg font-bold text-emerald-600">₹{service.price}</Text>
                         <View className="flex-row items-center gap-1 mt-1">
                           <Clock size={10} color="#94a3b8" />
-                          <Text className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{service.duration} Min</Text>
+                          <Text className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{service.duration} Mins</Text>
                         </View>
                       </View>
                     </View>
-                    <Text className="text-xs font-medium text-slate-500 leading-5 mb-4">{service.description}</Text>
+                    <Text className="text-sm text-slate-500 mb-4 leading-relaxed">{service.description}</Text>
                     
                     {service.features && service.features.length > 0 && (
-                      <View className="pt-4 border-t border-white flex-row flex-wrap gap-x-4 gap-y-2">
+                      <View className="pt-4 border-t border-slate-50 flex-row flex-wrap gap-y-2">
                         {service.features.map((f: string, i: number) => (
-                          <View key={i} className="flex-row items-center gap-1.5">
+                          <View key={i} className="flex-row items-center gap-2 w-[50%]">
                             <CheckCircle2 size={12} color="#10b981" />
-                            <Text className="text-[10px] font-bold text-slate-600">{f}</Text>
+                            <Text className="text-xs font-medium text-slate-600">{f}</Text>
                           </View>
                         ))}
                       </View>
@@ -432,82 +362,203 @@ export default function MobileVendorProfile() {
             )}
           </View>
 
-          {/* Contact & Reviews */}
-          <View className="gap-6">
-            <View className="bg-white border border-slate-100 rounded-[32px] p-8 shadow-sm">
-              <Text className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-6">Contact Channels</Text>
-              <View className="gap-4">
-                <View className="flex-row items-center gap-4 bg-slate-50 p-4 rounded-2xl">
-                  <View className="w-10 h-10 bg-white items-center justify-center rounded-xl shadow-sm">
-                    <Mail size={16} color="#94a3b8" />
-                  </View>
-                  <Text className="text-xs font-bold text-slate-600 flex-1" numberOfLines={1}>{vendor.email}</Text>
-                </View>
-                <View className="flex-row items-center gap-4 bg-slate-50 p-4 rounded-2xl">
-                  <View className="w-10 h-10 bg-white items-center justify-center rounded-xl shadow-sm">
-                    <Phone size={16} color="#94a3b8" />
-                  </View>
-                  <Text className="text-xs font-bold text-slate-600 flex-1">{vendor.phone}</Text>
+          {/* Subscription Plans Section */}
+          <View className="bg-white border border-slate-100 rounded-[40px] p-6 shadow-sm mb-6">
+            <View className="mb-6">
+              <View className="flex-row items-center gap-2">
+                <CreditCard size={20} color="#2563eb" />
+                <Text className="text-lg font-bold text-slate-900">Subscription Plans</Text>
+                <View className="bg-blue-50 px-2 py-0.5 rounded-md">
+                  <Text className="text-xs font-semibold text-blue-600">{plans.length}</Text>
                 </View>
               </View>
+              <Text className="text-xs font-semibold text-slate-400 uppercase tracking-widest mt-1">Prepaid service packs — buy once</Text>
             </View>
 
-            <View className="bg-white border border-slate-100 rounded-[32px] p-8 shadow-sm mb-10">
-              <View className="flex-row items-center justify-between mb-6">
-                <Text className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Customer Feedback</Text>
-                <View className="bg-slate-50 px-2 py-0.5 rounded-lg">
-                  <Text className="text-[9px] font-black text-slate-500">{reviews.length}</Text>
-                </View>
-              </View>
+            {plans.length === 0 ? (
+              <Text className="text-slate-400 italic text-sm py-4">No subscription plans available.</Text>
+            ) : (
+              <View className="gap-5">
+                {plans.map((plan: any) => (
+                  <View 
+                    key={plan._id} 
+                    className="relative flex-col rounded-2xl border border-slate-100 overflow-hidden"
+                  >
+                    <View className="absolute top-0 left-0 right-0 h-1 bg-blue-500" />
+                    
+                    <View className="p-5 bg-slate-50/50">
+                      <View className="flex-row justify-between items-start mb-4">
+                        <View className="flex-1 pr-3">
+                          <View className="bg-blue-50 px-2.5 py-1 rounded-lg self-start mb-2">
+                            <Text className="text-[11px] font-semibold text-blue-700">
+                              {plan.tenure.value} {plan.tenure.unit}
+                            </Text>
+                          </View>
+                          <Text className="text-[17px] font-semibold text-slate-900 leading-tight">
+                            {plan.title}
+                          </Text>
+                        </View>
+                        <View className="items-end shrink-0">
+                          <Text className="text-2xl font-bold text-slate-900">₹{plan.price}</Text>
+                          <Text className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mt-0.5">one-time</Text>
+                        </View>
+                      </View>
 
-              <View className="mb-6 border-b border-slate-50 pb-6">
-                <Text className="text-xs font-black text-slate-900 uppercase tracking-tight mb-3">Write a Review</Text>
-                <View className="flex-row gap-1 mb-3">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <TouchableOpacity key={star} onPress={() => setReviewRating(star)} className="p-1">
-                      <Star size={24} color={star <= reviewRating ? "#f59e0b" : "#cbd5e1"} fill={star <= reviewRating ? "#f59e0b" : "transparent"} />
-                    </TouchableOpacity>
-                  ))}
+                      <Text className="text-sm text-slate-500 leading-relaxed mb-4">
+                        {plan.description}
+                      </Text>
+
+                      <View className="flex-row items-center gap-2 bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2 mb-4 self-start">
+                        <CheckCircle2 size={15} color="#10b981" />
+                        <Text className="text-sm font-semibold text-emerald-700">
+                          {plan.servicesIncluded} Services Included
+                        </Text>
+                      </View>
+
+                      <TouchableOpacity
+                        onPress={() => {
+                          setSelectedPlan(plan);
+                          setVehicle({ make: '', model: '', plateNumber: '' });
+                        }}
+                        className="w-full py-3 bg-blue-600 rounded-xl flex-row items-center justify-center gap-2 shadow-sm"
+                      >
+                        <CreditCard size={15} color="white" />
+                        <Text className="text-white text-sm font-semibold">Buy This Plan</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
+
+          {/* Business Hours Section */}
+          <View className="bg-white border border-slate-100 rounded-[32px] p-6 shadow-sm mb-6">
+            <Text className="text-sm font-bold text-slate-900 mb-4 uppercase tracking-widest">Business Hours</Text>
+            {(!vendor.businessHours || vendor.businessHours.length === 0) ? (
+              <Text className="text-slate-400 italic text-sm">Hours not specified.</Text>
+            ) : (
+              <View className="space-y-3">
+                {vendor.businessHours.map((bh: any) => (
+                  <View key={bh.day} className="flex-row justify-between items-center mb-3 last:mb-0">
+                    <Text className="text-sm font-medium text-slate-600">{bh.day}</Text>
+                    {bh.isOpen ? (
+                      <Text className="text-sm font-bold text-slate-900">{formatAMPM(bh.openTime)} - {formatAMPM(bh.closeTime)}</Text>
+                    ) : (
+                      <Text className="text-xs font-bold text-rose-500 uppercase tracking-widest">Closed</Text>
+                    )}
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
+
+          {/* Contact Info Section */}
+          <View className="bg-white border border-slate-100 rounded-[32px] p-6 shadow-sm mb-6">
+            <Text className="text-sm font-bold text-slate-900 mb-4 uppercase tracking-widest">Contact & About</Text>
+            <View className="gap-4">
+              <View className="flex-row items-center gap-3">
+                <View className="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center">
+                  <Mail size={14} color="#94a3b8" />
                 </View>
-                <TextInput
-                  value={reviewComment}
-                  onChangeText={setReviewComment}
-                  placeholder="Share your experience..."
-                  multiline
-                  numberOfLines={3}
-                  maxLength={300}
-                  className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl text-xs font-medium text-slate-700 min-h-[80px] mb-2"
-                  textAlignVertical="top"
-                />
-                {reviewError ? <Text className="text-[10px] text-rose-600 font-bold mb-3">{reviewError}</Text> : null}
-                <TouchableOpacity
-                  onPress={handleSubmitReview}
-                  disabled={submitReviewLoading}
-                  className="w-full py-3 bg-slate-900 rounded-xl items-center justify-center shadow-sm disabled:opacity-50"
-                >
-                  {submitReviewLoading ? (
-                    <ActivityIndicator size="small" color="white" />
-                  ) : (
-                    <Text className="text-white text-xs font-bold uppercase tracking-widest">Submit Review</Text>
-                  )}
-                </TouchableOpacity>
+                <Text className="text-sm font-medium text-slate-600 flex-1">{vendor.email}</Text>
+              </View>
+              <View className="flex-row items-center gap-3">
+                <View className="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center">
+                  <Phone size={14} color="#94a3b8" />
+                </View>
+                <Text className="text-sm font-medium text-slate-600 flex-1">{vendor.phone}</Text>
+              </View>
+              <View className="flex-row items-center gap-3">
+                <View className="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center">
+                  <MapPin size={14} color="#94a3b8" />
+                </View>
+                <Text className="text-sm font-medium text-slate-600 flex-1">{vendor.businessLocation}</Text>
+              </View>
+              <View className="flex-row items-center gap-3">
+                <View className="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center">
+                  <Info size={14} color="#94a3b8" />
+                </View>
+                <Text className="text-sm font-medium text-slate-600 flex-1">Active Operating Status</Text>
+              </View>
+            </View>
+          </View>
+
+          {/* Vendor Gallery Section */}
+          {vendor.gallery && vendor.gallery.length > 0 && (
+            <View className="bg-white border border-slate-100 rounded-[40px] p-6 shadow-sm mb-6">
+              <View className="flex-row items-center mb-6 gap-2">
+                <ImageIcon size={20} color="#3b82f6" />
+                <Text className="text-lg font-bold text-slate-900">Image Gallery</Text>
+                <View className="bg-slate-100 px-2 py-0.5 rounded-md">
+                  <Text className="text-xs font-semibold text-slate-600">{vendor.gallery.length}</Text>
+                </View>
               </View>
               
-              <Text className="text-xs font-black text-slate-900 uppercase tracking-tight mb-4">Recent Reviews</Text>
+              <View className="flex-row flex-wrap gap-4">
+                {vendor.gallery.map((img: any) => (
+                  <View key={img.publicId} className="w-[45%] aspect-square rounded-[24px] overflow-hidden border border-slate-100 bg-slate-50 shadow-sm">
+                    <Image source={{ uri: img.url }} className="w-full h-full" resizeMode="cover" />
+                  </View>
+                ))}
+              </View>
+            </View>
+          )}
+
+          {/* Write a Review Section */}
+          <View className="bg-white border border-slate-100 rounded-[32px] p-6 shadow-sm mb-10">
+            <View className="flex-row items-center justify-between mb-4">
+              <Text className="text-sm font-bold text-slate-900 uppercase tracking-widest">Write a Review</Text>
+            </View>
+
+            <View className="mb-6">
+              <View className="flex-row gap-1 mb-3">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <TouchableOpacity key={star} onPress={() => setReviewRating(star)} className="p-1">
+                    <Star size={24} color={star <= reviewRating ? "#f59e0b" : "#cbd5e1"} fill={star <= reviewRating ? "#f59e0b" : "transparent"} />
+                  </TouchableOpacity>
+                ))}
+              </View>
+              <TextInput
+                value={reviewComment}
+                onChangeText={setReviewComment}
+                placeholder="Share your experience..."
+                multiline
+                numberOfLines={3}
+                maxLength={300}
+                className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl text-sm font-medium text-slate-700 min-h-[80px] mb-3"
+                textAlignVertical="top"
+              />
+              {reviewError ? <Text className="text-[10px] text-rose-600 font-bold mb-3">{reviewError}</Text> : null}
+              <TouchableOpacity
+                onPress={handleSubmitReview}
+                disabled={submitReviewLoading}
+                className="w-full py-3.5 bg-blue-600 rounded-xl items-center justify-center shadow-md shadow-blue-200 disabled:opacity-50"
+              >
+                {submitReviewLoading ? (
+                  <ActivityIndicator size="small" color="white" />
+                ) : (
+                  <Text className="text-white text-sm font-bold">Submit Review</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+            
+            <View className="border-t border-slate-50 pt-6">
+              <Text className="text-xs font-bold text-slate-900 uppercase tracking-widest mb-4">Recent Reviews</Text>
               {reviews.length === 0 ? (
-                <Text className="text-slate-400 font-bold italic text-[11px] text-center py-4">No reviews yet.</Text>
+                <Text className="text-slate-400 font-medium italic text-sm py-4">No reviews yet.</Text>
               ) : (
                 <View className="gap-5">
                   {reviews.map((r: any) => (
                     <View key={r._id} className="pb-5 border-b border-slate-50 last:border-0 last:pb-0">
                       <View className="flex-row items-center justify-between mb-2">
-                        <Text className="text-xs font-black text-slate-900">{r.customer?.fullName || 'Customer'}</Text>
+                        <Text className="text-[15px] font-bold text-slate-900">{r.customer?.fullName || 'Customer'}</Text>
                         <View className="flex-row items-center gap-1 bg-amber-50 px-2 py-0.5 rounded-lg border border-amber-100">
                           <Star size={10} color="#f59e0b" fill="#f59e0b" />
-                          <Text className="text-[10px] font-black text-amber-700">{r.rating}</Text>
+                          <Text className="text-xs font-bold text-amber-700">{r.rating}</Text>
                         </View>
                       </View>
-                      <Text className="text-xs font-medium text-slate-500 leading-5">{r.comment}</Text>
+                      <Text className="text-sm text-slate-600 leading-relaxed">{r.comment}</Text>
                     </View>
                   ))}
                 </View>

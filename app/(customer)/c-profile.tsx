@@ -87,12 +87,16 @@ export default function CustomerProfile() {
       try {
         const formData = new FormData();
         const asset = pickerResult.assets[0];
+        
+        const fileName = asset.fileName || asset.uri.split('/').pop() || 'avatar.jpg';
+        const fileType = asset.mimeType || 'image/jpeg';
+
         // @ts-ignore
         formData.append('image', {
           uri: asset.uri,
-          name: 'avatar.jpg',
-          type: 'image/jpeg',
-        });
+          name: fileName,
+          type: fileType,
+        } as any);
 
         const res = await api.post('/customer/profile-image', formData, {
           headers: { 'Content-Type': 'multipart/form-data' },
@@ -248,87 +252,84 @@ export default function CustomerProfile() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
         <View className="px-6 pt-8 pb-4">
-          <Text className="text-2xl font-black text-slate-900 tracking-tighter mb-1.5">Account Settings</Text>
-          <Text className="text-slate-400 text-[10px] font-black uppercase tracking-widest">Manage your profile, garage and addresses</Text>
+          <Text className="text-xl font-black text-slate-900 tracking-tight mb-1">Your Profile</Text>
+          <Text className="text-slate-400 text-[10px] font-bold uppercase tracking-widest">Manage your account and vehicles</Text>
         </View>
 
         <View className="px-5 pb-6">
-          {/* User Info Card */}
-          <View className="bg-white border border-slate-100 rounded-3xl p-6 shadow-sm shadow-slate-200/50 items-center mb-5">
-            <View className="relative w-28 h-28 mb-6">
-              <View className="w-full h-full bg-slate-50 rounded-[36px] flex items-center justify-center border-4 border-white shadow-sm overflow-hidden">
+          {/* Profile Card */}
+          <View className="bg-white border border-slate-100 rounded-[40px] p-8 shadow-sm items-center mb-6">
+            <View className="relative w-24 h-24 mb-4">
+              <View className="w-full h-full bg-slate-50 rounded-[32px] flex items-center justify-center border-4 border-white shadow-sm overflow-hidden">
                 {user?.avatar ? (
                   <Image source={{ uri: user.avatar }} className="w-full h-full object-cover" />
                 ) : (
-                  <User size={36} color="#cbd5e1" />
+                  <User size={40} color="#cbd5e1" />
                 )}
               </View>
               <TouchableOpacity 
                 onPress={handleAvatarUpload}
                 disabled={isUploadingAvatar}
-                className="absolute -bottom-1 -right-1 w-11 h-11 bg-blue-600 rounded-2xl items-center justify-center shadow-lg shadow-blue-200 border-4 border-white"
+                className="absolute -bottom-1 -right-1 p-2.5 bg-blue-600 rounded-2xl items-center justify-center shadow-lg shadow-blue-200 border-4 border-white"
               >
                 {isUploadingAvatar ? (
                   <ActivityIndicator size="small" color="white" />
                 ) : (
-                  <Camera size={18} color="white" />
+                  <Camera size={16} color="white" />
                 )}
               </TouchableOpacity>
             </View>
-            <Text className="text-xl font-black text-slate-900 tracking-tighter">{user?.fullName}</Text>
-            <Text className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Chakachak Customer</Text>
+            <Text className="text-base font-black text-slate-900">{user?.fullName}</Text>
+            <Text className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mt-1 mb-6">Customer Account</Text>
 
-            <View className="w-full mt-8 pt-8 border-t border-slate-50 gap-4">
-               <View className="flex-row items-center gap-4 bg-slate-50 p-4 rounded-2xl">
-                 <View className="w-9 h-9 bg-white items-center justify-center rounded-xl shadow-sm">
-                    <Mail size={16} color="#94a3b8" />
+            <View className="w-full mt-auto pt-6 border-t border-slate-50 space-y-3">
+               <View className="flex-row items-center gap-3">
+                 <View className="w-8 h-8 bg-slate-50 rounded-lg items-center justify-center">
+                    <Mail size={14} color="#94a3b8" />
                  </View>
-                 <View>
-                   <Text className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Email Address</Text>
-                   <Text className="text-xs font-bold text-slate-700">{user?.email}</Text>
+                 <View className="flex-1">
+                   <Text className="text-[10px] font-bold text-slate-400 uppercase">Email</Text>
+                   <Text className="text-[12px] font-bold text-slate-900" numberOfLines={1}>{user?.email}</Text>
                  </View>
                </View>
-               <View className="flex-row items-center gap-4 bg-slate-50 p-4 rounded-2xl">
-                 <View className="w-9 h-9 bg-white items-center justify-center rounded-xl shadow-sm">
-                    <Phone size={16} color="#94a3b8" />
+               <View className="flex-row items-center gap-3 mt-3">
+                 <View className="w-8 h-8 bg-slate-50 rounded-lg items-center justify-center">
+                    <Phone size={14} color="#94a3b8" />
                  </View>
-                 <View>
-                   <Text className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Phone Number</Text>
-                   <Text className="text-xs font-bold text-slate-700">{user?.phone || 'Not provided'}</Text>
+                 <View className="flex-1">
+                   <Text className="text-[10px] font-bold text-slate-400 uppercase">Phone</Text>
+                   <Text className="text-[12px] font-bold text-slate-900">{user?.phone || 'Not provided'}</Text>
                  </View>
                </View>
             </View>
           </View>
 
           {/* Garage Card */}
-          <View className="bg-white border border-slate-100 rounded-3xl p-6 shadow-sm shadow-slate-200/50 mb-5">
+          <View className="bg-white border border-slate-100 rounded-[40px] p-8 shadow-sm mb-6">
              <View className="flex-row items-center justify-between mb-6">
-                <View>
-                   <Text className="text-sm font-black text-slate-900 uppercase tracking-tight">My Garage</Text>
-                   <Text className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">Saved Vehicles</Text>
-                </View>
-                <View className="bg-blue-50 px-3 py-1 rounded-xl border border-blue-100">
-                   <Text className="text-[9px] font-black text-blue-600 uppercase tracking-widest">{vehicles.length} Active</Text>
+                <Text className="text-[12px] font-black text-slate-400 uppercase tracking-widest">My Garage</Text>
+                <View className="bg-blue-50 px-3 py-1 rounded-full">
+                   <Text className="text-[10px] font-black text-blue-600 uppercase tracking-widest">{vehicles.length} Vehicles</Text>
                 </View>
              </View>
              
              <View className="gap-4">
                 {vehicles.map((v: any) => (
-                  <View key={v._id} className="p-5 bg-slate-50 rounded-[28px] border border-slate-100 flex-row items-center justify-between">
-                    <View className="flex-row items-center gap-4">
-                      <View className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-sm">
-                        <Car size={22} color="#2563eb" />
+                  <View key={v._id} className="p-5 bg-slate-50 rounded-3xl border border-slate-100 flex-row items-center justify-between mb-4">
+                    <View className="flex-row items-center gap-4 flex-1 pr-2">
+                      <View className="w-11 h-11 bg-white border border-slate-100 rounded-2xl flex items-center justify-center">
+                        <Car size={20} color="#94a3b8" />
                       </View>
-                      <View>
-                        <Text className="text-[14px] font-black text-slate-900">{v.make} {v.model}</Text>
-                        <View className="bg-blue-600 px-2 py-0.5 rounded mt-1.5 self-start">
-                           <Text className="text-[9px] font-black text-white uppercase tracking-widest">{v.plateNumber}</Text>
+                      <View className="flex-1">
+                        <Text className="text-[14px] font-black text-slate-900 leading-tight">{v.make} {v.model}</Text>
+                        <View className="bg-blue-50 px-1.5 py-0.5 rounded mt-1 self-start">
+                           <Text className="text-[10px] font-black text-blue-600 uppercase tracking-wider">{v.plateNumber}</Text>
                         </View>
                       </View>
                     </View>
                     <TouchableOpacity 
                       onPress={() => handleDeleteVehicle(v._id)}
-                      className="w-9 h-9 bg-rose-50 items-center justify-center rounded-xl"
+                      className="w-8 h-8 bg-rose-50 items-center justify-center rounded-xl"
                     >
                       <Trash2 size={16} color="#f43f5e" />
                     </TouchableOpacity>
@@ -337,41 +338,40 @@ export default function CustomerProfile() {
                 
                 <TouchableOpacity 
                   onPress={() => setIsModalOpen(true)}
-                  className="p-6 border-2 border-dashed border-slate-200 rounded-[28px] flex-row items-center justify-center gap-3 mt-2"
+                  className="p-4 border-2 border-dashed border-slate-100 rounded-3xl flex-row items-center justify-center gap-2 bg-white"
                 >
-                  <Plus size={20} color="#94a3b8" />
-                  <Text className="text-[10px] font-black uppercase tracking-widest text-slate-400">Add New Vehicle</Text>
+                  <View className="w-8 h-8 rounded-xl border-2 border-dashed border-slate-200 flex items-center justify-center">
+                    <Plus size={16} color="#94a3b8" />
+                  </View>
+                  <Text className="text-[11px] font-black uppercase tracking-widest text-slate-400">Add New Vehicle</Text>
                 </TouchableOpacity>
              </View>
           </View>
 
           {/* Saved Addresses Card */}
-          <View className="bg-white border border-slate-100 rounded-3xl p-6 shadow-sm shadow-slate-200/50">
+          <View className="bg-white border border-slate-100 rounded-[40px] p-8 shadow-sm mb-6">
              <View className="flex-row items-center justify-between mb-6">
-                <View>
-                   <Text className="text-sm font-black text-slate-900 uppercase tracking-tight">Saved Addresses</Text>
-                   <Text className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">For Home Doorstep Service</Text>
-                </View>
-                <View className="bg-emerald-50 px-3 py-1 rounded-xl border border-emerald-100">
-                   <Text className="text-[9px] font-black text-emerald-600 uppercase tracking-widest">{addresses.length} Saved</Text>
+                <Text className="text-[12px] font-black text-slate-400 uppercase tracking-widest">Saved Addresses</Text>
+                <View className="bg-emerald-50 px-3 py-1 rounded-full">
+                   <Text className="text-[10px] font-black text-emerald-600 uppercase tracking-widest">{addresses.length} Addresses</Text>
                 </View>
              </View>
              
              <View className="gap-4">
                 {addresses.map((a: any) => (
-                  <View key={a._id} className="p-5 bg-slate-50 rounded-[28px] border border-slate-100 flex-row items-center justify-between">
+                  <View key={a._id} className="p-5 bg-slate-50 rounded-3xl border border-slate-100 flex-row items-center justify-between mb-4">
                     <View className="flex-row items-center gap-4 flex-1 pr-2">
-                      <View className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-sm">
-                        <MapPin size={22} color="#10b981" />
+                      <View className="w-11 h-11 bg-white border border-slate-100 rounded-2xl flex items-center justify-center">
+                        <MapPin size={20} color="#94a3b8" />
                       </View>
                       <View className="flex-1">
-                        <Text className="text-[14px] font-black text-slate-900">{a.label}</Text>
-                        <Text className="text-[11px] font-bold text-slate-500 mt-1" numberOfLines={2}>{a.address}, {a.city}</Text>
+                        <Text className="text-[14px] font-black text-slate-900 leading-tight">{a.label}</Text>
+                        <Text className="text-[10px] font-black text-slate-500 uppercase tracking-wider mt-1" numberOfLines={2}>{a.address}, {a.city}</Text>
                       </View>
                     </View>
                     <TouchableOpacity 
                       onPress={() => handleDeleteAddress(a._id)}
-                      className="w-9 h-9 bg-rose-50 items-center justify-center rounded-xl"
+                      className="w-8 h-8 bg-rose-50 items-center justify-center rounded-xl"
                     >
                       <Trash2 size={16} color="#f43f5e" />
                     </TouchableOpacity>
@@ -380,14 +380,15 @@ export default function CustomerProfile() {
                 
                 <TouchableOpacity 
                   onPress={() => setIsAddressModalOpen(true)}
-                  className="p-6 border-2 border-dashed border-slate-200 rounded-[28px] flex-row items-center justify-center gap-3 mt-2"
+                  className="p-4 border-2 border-dashed border-slate-100 rounded-3xl flex-row items-center justify-center gap-2 bg-white"
                 >
-                  <Plus size={20} color="#94a3b8" />
-                  <Text className="text-[10px] font-black uppercase tracking-widest text-slate-400">Add New Address</Text>
+                  <View className="w-8 h-8 rounded-xl border-2 border-dashed border-slate-200 flex items-center justify-center">
+                    <Plus size={16} color="#94a3b8" />
+                  </View>
+                  <Text className="text-[11px] font-black uppercase tracking-widest text-slate-400">Add New Address</Text>
                 </TouchableOpacity>
              </View>
           </View>
-
 
         </View>
       </ScrollView>

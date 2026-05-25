@@ -48,7 +48,7 @@ export default function VendorNotificationsScreen() {
           >
             <CheckCircle2 size={16} color={unreadCount > 0 ? '#ffffff' : '#bfdbfe'} />
             <Text className={`text-[10px] font-black uppercase tracking-widest ${unreadCount > 0 ? 'text-white' : 'text-blue-200'}`}>
-              Read All
+              Mark All Read
             </Text>
           </TouchableOpacity>
         </View>

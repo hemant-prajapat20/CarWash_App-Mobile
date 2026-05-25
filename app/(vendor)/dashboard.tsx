@@ -71,12 +71,12 @@ export default function VendorDashboard() {
   }
 
   const statCards = [
-    { label: 'Revenue', val: `₹${stats?.revenue || 0}`, icon: <TrendingUp size={16} color="#059669" />, bg: 'bg-emerald-50', trend: '+12%' },
-    { label: 'Orders', val: stats?.totalBookings || 0, icon: <ShoppingBag size={16} color="#2563eb" />, bg: 'bg-blue-50', trend: '+12%' },
-    { label: 'Completed', val: stats?.completedBookings || 0, icon: <CheckCircle2 size={16} color="#4f46e5" />, bg: 'bg-indigo-50', trend: '+12%' },
-    { label: 'Staff', val: stats?.totalWorkers || 0, icon: <Users size={16} color="#9333ea" />, bg: 'bg-purple-50', trend: '+12%' },
-    { label: 'Popular Slot', val: stats?.popularSlot || 'N/A', icon: <Clock size={16} color="#ea580c" />, bg: 'bg-orange-50', trend: '+12%' },
-    { label: 'Pending', val: stats?.pendingBookings || 0, icon: <AlertCircle size={16} color="#d97706" />, bg: 'bg-amber-50', trend: '+12%' },
+    { label: 'Revenue', val: `₹${stats?.revenue || 0}`, icon: <TrendingUp size={16} color="#059669" />, bg: 'bg-emerald-50' },
+    { label: 'Orders', val: stats?.totalBookings || 0, icon: <ShoppingBag size={16} color="#2563eb" />, bg: 'bg-blue-50' },
+    { label: 'Completed', val: stats?.completedBookings || 0, icon: <CheckCircle2 size={16} color="#4f46e5" />, bg: 'bg-indigo-50' },
+    { label: 'Staff', val: stats?.totalWorkers || 0, icon: <Users size={16} color="#9333ea" />, bg: 'bg-purple-50' },
+    { label: 'Popular Slot', val: stats?.popularSlot || 'N/A', icon: <Clock size={16} color="#ea580c" />, bg: 'bg-orange-50' },
+    { label: 'Pending', val: stats?.pendingBookings || 0, icon: <AlertCircle size={16} color="#d97706" />, bg: 'bg-amber-50' },
   ];
 
   return (
@@ -119,10 +119,6 @@ export default function VendorDashboard() {
                 <View className="flex-row items-center justify-between mb-3">
                   <View className={`${stat.bg} p-2 rounded-2xl`}>
                     {stat.icon}
-                  </View>
-                  <View className="bg-white px-1.5 py-0.5 rounded-lg flex-row items-center gap-0.5">
-                    <TrendingUp size={10} color="#10b981" />
-                    <Text className="text-[9px] font-bold text-emerald-600">{stat.trend}</Text>
                   </View>
                 </View>
                 <Text className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1" numberOfLines={1}>{stat.label}</Text>

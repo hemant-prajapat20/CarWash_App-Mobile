@@ -1,10 +1,10 @@
 import React, { useEffect } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator, ScrollView } from 'react-native';
+import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { NotificationList } from '../../components/NotificationList';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '../../store';
 import { fetchNotifications, markAllRead } from '../../store/notificationSlice';
-import { CheckCircle2, Bell, ChevronLeft, Menu } from 'lucide-react-native';
+import { Check, ChevronLeft, Menu } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { DrawerActions, useNavigation } from '@react-navigation/native';
@@ -16,7 +16,7 @@ export default function NotificationsScreen() {
   const { unreadCount, loading } = useSelector((state: RootState) => state.notifications);
 
   useEffect(() => {
-    dispatch(fetchNotifications());
+    dispatch(fetchNotifications(1));
   }, [dispatch]);
 
   const handleMarkAllRead = () => {
@@ -25,9 +25,9 @@ export default function NotificationsScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-blue-600" edges={['top']}>
-      {/* Custom Header with Back/Drawer toggle */}
-      <View className="bg-blue-600 pt-2 pb-3 px-4 flex-row justify-between items-center z-10 shadow-sm shadow-blue-900/20">
+    <SafeAreaView className="flex-1 bg-white" edges={['top']}>
+      {/* Top Navbar */}
+      <View className="bg-white pt-2 pb-3 px-4 flex-row justify-between items-center z-10 shadow-sm shadow-slate-100 border-b border-slate-50">
         <View className="flex-row items-center gap-3">
           <TouchableOpacity 
             onPress={() => {
@@ -37,30 +37,37 @@ export default function NotificationsScreen() {
                 navigation.dispatch(DrawerActions.openDrawer());
               }
             }}
-            className="w-10 h-10 bg-white/10 items-center justify-center rounded-xl"
+            className="w-10 h-10 bg-slate-50 items-center justify-center rounded-xl"
           >
             {navigation.canGoBack() ? (
-              <ChevronLeft size={22} color="#ffffff" />
+              <ChevronLeft size={22} color="#0f172a" />
             ) : (
-              <Menu size={20} color="#ffffff" />
+              <Menu size={20} color="#0f172a" />
             )}
           </TouchableOpacity>
-          <Text className="text-lg font-black text-white tracking-tighter">Activity</Text>
+          <View>
+            <Text className="text-lg font-black text-slate-900 tracking-tighter">My Notifications</Text>
+          </View>
         </View>
         
         <TouchableOpacity 
           onPress={handleMarkAllRead}
-          className={`px-3 py-2 rounded-xl flex-row items-center gap-2 ${unreadCount > 0 ? 'bg-white/20' : 'bg-white/5 opacity-50'}`}
+          className={`px-3 py-2 rounded-xl flex-row items-center gap-2 border ${unreadCount > 0 ? 'bg-white border-slate-200 shadow-sm' : 'bg-slate-50 border-transparent opacity-50'}`}
           disabled={unreadCount === 0}
         >
-          <CheckCircle2 size={16} color="#ffffff" />
-          <Text className={`text-[10px] font-black uppercase tracking-widest text-white`}>
-            Clear
+          <Check size={14} color={unreadCount > 0 ? "#475569" : "#94a3b8"} />
+          <Text className={`text-[9px] font-bold uppercase tracking-widest ${unreadCount > 0 ? 'text-slate-600' : 'text-slate-400'}`}>
+            Mark all read
           </Text>
         </TouchableOpacity>
       </View>
 
       <View className="flex-1 bg-slate-50">
+        <View className="px-5 pt-6 pb-2">
+          <Text className="text-[15px] font-bold text-slate-900 tracking-tight">My Notifications</Text>
+          <Text className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Manage your booking alerts and updates</Text>
+        </View>
+
         {loading ? (
           <View className="flex-1 items-center justify-center">
              <ActivityIndicator color="#2563eb" />

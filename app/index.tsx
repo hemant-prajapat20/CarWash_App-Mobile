@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Linking } from 'react-native';
+import React, { useState, useRef } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, Linking, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { 
@@ -10,62 +10,87 @@ import {
 } from 'lucide-react-native';
 
 import { StatusBar } from 'react-native';
-import { Waves } from 'lucide-react-native';
+
+const { width } = Dimensions.get('window');
 
 export default function LandingPage() {
   const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const scrollViewRef = useRef<ScrollView>(null);
+
+  // Approximate section Y offsets for scrolling
+  const sectionOffsets = {
+    Home: 0,
+    Features: 600,
+    Solutions: 1300,
+    Statistics: 2000,
+    About: 2500,
+  };
+
+  const scrollToSection = (sectionName: keyof typeof sectionOffsets) => {
+    setIsMenuOpen(false);
+    scrollViewRef.current?.scrollTo({
+      y: sectionOffsets[sectionName],
+      animated: true,
+    });
+  };
 
   return (
     <SafeAreaView className="flex-1 bg-slate-900" edges={['top']}>
       <StatusBar barStyle="light-content" />
       {/* NAVBAR */}
-      <View className="px-6 pt-12 pb-4 flex-row items-center justify-between bg-slate-900 z-20">
-        <View className="flex-row items-center gap-3">
-          <View className="w-10 h-10 bg-blue-600 rounded-[14px] items-center justify-center shadow-lg shadow-blue-500/30 border border-blue-400/30">
-            <Waves size={20} color="#ffffff" strokeWidth={2.5} />
-          </View>
-          <Text className="text-2xl font-black text-white tracking-tight">Chakachak</Text>
+      <View className="px-6 py-4 flex-row items-center justify-between bg-slate-900 z-40 relative">
+        <View className="flex-row items-center gap-2">
+          <Text className="text-xl font-black text-white tracking-tighter italic">CHAKAACHAK</Text>
         </View>
-        <TouchableOpacity 
-          onPress={() => setIsMenuOpen(!isMenuOpen)}
-          className="w-10 h-10 items-center justify-center bg-white/10 rounded-xl border border-white/10"
-          activeOpacity={0.7}
-        >
-          {isMenuOpen ? <X size={20} color="#ffffff" /> : <Menu size={20} color="#ffffff" />}
-        </TouchableOpacity>
+        
+        {!isMenuOpen && (
+          <TouchableOpacity 
+            onPress={() => setIsMenuOpen(true)}
+            className="w-10 h-10 items-center justify-center bg-white/10 rounded-2xl border border-white/20"
+            activeOpacity={0.7}
+          >
+            <Menu size={20} color="#ffffff" />
+          </TouchableOpacity>
+        )}
       </View>
 
-      {/* INVISIBLE OVERLAY TO CLOSE MENU WHEN TAPPING OUTSIDE */}
+      {/* MOBILE FULL SCREEN MENU */}
       {isMenuOpen && (
-        <TouchableOpacity 
-          activeOpacity={1} 
-          onPress={() => setIsMenuOpen(false)} 
-          className="absolute top-[100px] bottom-0 left-0 right-0 z-20 bg-black/40"
-        />
-      )}
-
-      {/* MOBILE DROP-DOWN MENU OVERLAY */}
-      {isMenuOpen && (
-        <View className="absolute top-[100px] left-0 right-0 bg-white rounded-b-[32px] p-6 z-30 shadow-2xl shadow-slate-900/20">
-          <View className="gap-2 mb-6">
-            {['Home', 'Features', 'Solutions', 'Statistics', 'About'].map((item, i) => (
-              <TouchableOpacity key={i} onPress={() => setIsMenuOpen(false)} className="py-3 px-4 rounded-xl bg-slate-50">
-                <Text className="text-slate-600 font-bold">{item}</Text>
+        <View className="absolute top-0 left-0 right-0 bottom-0 bg-slate-900/95 z-50 pt-16 px-6">
+          <View className="flex-row justify-between items-center mb-10">
+            <Text className="text-xl font-black text-white tracking-tighter italic">CHAKAACHAK</Text>
+            <TouchableOpacity 
+              onPress={() => setIsMenuOpen(false)}
+              className="w-10 h-10 items-center justify-center bg-white/10 rounded-2xl border border-white/20"
+              activeOpacity={0.7}
+            >
+              <X size={20} color="#ffffff" />
+            </TouchableOpacity>
+          </View>
+          
+          <View className="gap-3 mb-10">
+            {(['Home', 'Features', 'Solutions', 'Statistics', 'About'] as const).map((item, i) => (
+              <TouchableOpacity 
+                key={i} 
+                onPress={() => scrollToSection(item)} 
+                className="py-5 px-6 rounded-[24px] bg-white/5 border border-white/10"
+              >
+                <Text className="text-white font-black uppercase tracking-widest text-[12px]">{item}</Text>
               </TouchableOpacity>
             ))}
           </View>
-          <View className="flex-row gap-4">
+          <View className="flex-row gap-4 mt-auto mb-10">
             <TouchableOpacity 
               onPress={() => { setIsMenuOpen(false); router.push('/(auth)/login'); }}
-              className="flex-1 py-4 items-center bg-slate-100 rounded-xl"
+              className="flex-1 py-4 items-center bg-white/10 rounded-[20px] border border-white/20"
               activeOpacity={0.7}
             >
-              <Text className="text-slate-900 font-black uppercase tracking-widest text-[11px]">Login</Text>
+              <Text className="text-white font-black uppercase tracking-widest text-[11px]">Login</Text>
             </TouchableOpacity>
             <TouchableOpacity 
               onPress={() => { setIsMenuOpen(false); router.push('/(auth)/signup'); }}
-              className="flex-1 py-4 items-center bg-blue-600 rounded-xl shadow-lg shadow-blue-200"
+              className="flex-1 py-4 items-center bg-blue-600 rounded-[20px] shadow-lg shadow-blue-500/30"
               activeOpacity={0.7}
             >
               <Text className="text-white font-black uppercase tracking-widest text-[11px]">Register</Text>
@@ -74,59 +99,54 @@ export default function LandingPage() {
         </View>
       )}
 
-      <ScrollView showsVerticalScrollIndicator={false} className="bg-slate-50" bounces={false}>
+      <ScrollView ref={scrollViewRef} showsVerticalScrollIndicator={false} className="bg-slate-50" bounces={false}>
         {/* HERO SECTION */}
-        <View className="px-6 pt-10 pb-20 items-center bg-slate-50 border-b border-slate-100">
-          <View className="bg-blue-50 border border-blue-100 px-4 py-1.5 rounded-full flex-row items-center gap-2 mb-8">
-            <Zap size={12} color="#2563eb" fill="#2563eb" />
-            <Text className="text-blue-600 text-[10px] font-bold uppercase tracking-widest">Next-Gen SaaS Platform</Text>
-          </View>
-          
-          <Text className="text-[44px] font-black text-center text-slate-900 leading-[50px] tracking-tight mb-6">
+        <View className="px-6 pt-12 pb-20 items-center bg-slate-900 border-b border-slate-800 rounded-b-[40px]">
+          <Text className="text-[44px] font-black text-center text-white leading-[50px] tracking-tight mb-6">
             Scale Your Car Wash{'\n'}
-            <Text className="text-blue-600">Automatically.</Text>
+            <Text className="text-blue-500">Automatically.</Text>
           </Text>
           
-          <Text className="text-slate-500 text-center text-sm font-medium leading-relaxed px-4 mb-10">
+          <Text className="text-slate-400 text-center text-[13px] font-bold leading-relaxed px-4 mb-10">
             The intelligent operating system for modern car wash businesses. Manage bookings, staff, and revenue growth in one centralized dashboard.
           </Text>
           
-          <View className="w-full gap-3 mb-10 px-2">
+          <View className="w-full gap-4 mb-12 px-2">
             <TouchableOpacity 
               onPress={() => router.push('/(auth)/signup')}
-              className="w-full bg-blue-600 h-16 rounded-[20px] items-center justify-center shadow-lg shadow-blue-200 flex-row gap-2"
+              className="w-full bg-blue-600 h-14 rounded-[24px] items-center justify-center shadow-lg shadow-blue-500/30 flex-row gap-2"
               activeOpacity={0.8}
             >
-              <Text className="text-white font-black text-sm uppercase tracking-widest">Get Started Free</Text>
-              <ArrowRight size={18} color="white" />
+              <Text className="text-white font-black text-[11px] uppercase tracking-widest">Get Started Free</Text>
+              <ArrowRight size={16} color="white" />
             </TouchableOpacity>
             <TouchableOpacity 
               onPress={() => router.push('/(auth)/login')}
-              className="w-full bg-white border border-slate-200 h-16 rounded-[20px] items-center justify-center shadow-sm"
+              className="w-full bg-white/10 border border-white/20 h-14 rounded-[24px] items-center justify-center shadow-sm"
               activeOpacity={0.8}
             >
-              <Text className="text-slate-900 font-black text-sm uppercase tracking-widest">Access Portal</Text>
+              <Text className="text-white font-black text-[11px] uppercase tracking-widest">Access Portal</Text>
             </TouchableOpacity>
           </View>
 
-          <View className="flex-row items-center justify-center gap-6 opacity-60">
-            <View className="flex-row items-center gap-2">
-              <ShieldCheck size={16} color="#0f172a" />
-              <Text className="font-bold text-[10px] text-slate-900 uppercase tracking-widest">ISO Certified</Text>
+          <View className="flex-row items-center justify-center gap-6">
+            <View className="flex-row items-center gap-2 bg-white/5 px-4 py-2 rounded-xl border border-white/10">
+              <ShieldCheck size={14} color="#94a3b8" />
+              <Text className="font-black text-[9px] text-slate-400 uppercase tracking-widest">ISO Certified</Text>
             </View>
-            <View className="flex-row items-center gap-2">
-              <LayoutDashboard size={16} color="#0f172a" />
-              <Text className="font-bold text-[10px] text-slate-900 uppercase tracking-widest">99% Uptime</Text>
+            <View className="flex-row items-center gap-2 bg-white/5 px-4 py-2 rounded-xl border border-white/10">
+              <LayoutDashboard size={14} color="#94a3b8" />
+              <Text className="font-black text-[9px] text-slate-400 uppercase tracking-widest">99% Uptime</Text>
             </View>
           </View>
         </View>
 
-        {/* FEATURES SECTION (9 Features) */}
+        {/* FEATURES SECTION */}
         <View className="bg-slate-50 py-16 px-6">
           <View className="items-center mb-10">
-            <Text className="text-[10px] font-bold text-blue-600 uppercase tracking-[0.2em] mb-2">Core Platform</Text>
-            <Text className="text-3xl font-bold text-slate-900 mb-4 tracking-tight">Engineered for Excellence</Text>
-            <View className="w-12 h-1 bg-blue-600 rounded-full" />
+            <Text className="text-[10px] font-black text-blue-600 uppercase tracking-[0.2em] mb-2">Core Platform</Text>
+            <Text className="text-3xl font-black text-slate-900 mb-6 tracking-tight text-center">Engineered for Excellence</Text>
+            <View className="w-12 h-1.5 bg-blue-600 rounded-full" />
           </View>
           
           <View className="flex-row flex-wrap justify-between">
@@ -141,23 +161,23 @@ export default function LandingPage() {
               { icon: UserCheck, title: 'Customer Tracking', desc: 'Complete history and preferences.' },
               { icon: TrendingUp, title: 'Revenue Insights', desc: 'Track your growth with reporting.' }
             ].map(({ icon: Icon, title, desc }, i) => (
-              <View key={i} className="w-[48%] bg-white p-4 rounded-[20px] border border-slate-100 shadow-sm mb-4">
-                <View className="w-10 h-10 bg-blue-50 rounded-xl items-center justify-center mb-3">
-                  <Icon size={18} color="#2563eb" />
+              <View key={i} className="w-[48%] bg-white p-5 rounded-[28px] border border-slate-100 shadow-sm mb-4">
+                <View className="w-12 h-12 bg-slate-50 border border-slate-100 rounded-2xl items-center justify-center mb-4">
+                  <Icon size={20} color="#0f172a" />
                 </View>
-                <Text className="text-sm font-bold text-slate-900 mb-1 leading-tight">{title}</Text>
-                <Text className="text-[11px] font-medium text-slate-500 leading-relaxed">{desc}</Text>
+                <Text className="text-[13px] font-black text-slate-900 mb-1 leading-tight">{title}</Text>
+                <Text className="text-[10px] font-bold text-slate-500 leading-relaxed">{desc}</Text>
               </View>
             ))}
           </View>
         </View>
 
         {/* SOLUTIONS SECTION */}
-        <View className="py-16 px-6 bg-white">
+        <View className="py-16 px-6 bg-white border-y border-slate-100">
           <View className="items-center mb-10">
-            <Text className="text-[10px] font-bold text-blue-600 uppercase tracking-[0.2em] mb-2">How It Works</Text>
-            <Text className="text-3xl font-bold text-slate-900 mb-4 tracking-tight text-center">Solving Modern Car Wash Challenges</Text>
-            <View className="w-12 h-1 bg-blue-600 rounded-full" />
+            <Text className="text-[10px] font-black text-blue-600 uppercase tracking-[0.2em] mb-2">How It Works</Text>
+            <Text className="text-3xl font-black text-slate-900 mb-6 tracking-tight text-center leading-[38px]">Solving Modern Car Wash Challenges</Text>
+            <View className="w-12 h-1.5 bg-blue-600 rounded-full" />
           </View>
 
           <View className="gap-4">
@@ -168,15 +188,15 @@ export default function LandingPage() {
               { icon: CreditCard, problem: 'Payment Friction', solution: 'Secure digital payments and flexible subscription models.' }
             ].map(({ icon: Icon, problem, solution }, i) => (
               <View key={i} className="bg-slate-50 border border-slate-100 p-6 rounded-[32px] mb-2">
-                <View className="w-10 h-10 bg-white rounded-xl shadow-sm items-center justify-center mb-4">
-                  <Icon size={20} color="#2563eb" />
+                <View className="w-12 h-12 bg-white rounded-2xl shadow-sm border border-slate-100 items-center justify-center mb-5">
+                  <Icon size={20} color="#0f172a" />
                 </View>
-                <Text className="text-[10px] font-bold text-red-400 uppercase tracking-widest mb-1">The Problem</Text>
-                <Text className="text-lg font-bold text-slate-900 mb-4">{problem}</Text>
+                <Text className="text-[9px] font-black text-rose-500 uppercase tracking-widest mb-1.5">The Problem</Text>
+                <Text className="text-lg font-black text-slate-900 mb-5">{problem}</Text>
                 
-                <View className="pt-4 border-t border-slate-200">
-                  <Text className="text-[10px] font-bold text-emerald-500 uppercase tracking-widest mb-1">Our Solution</Text>
-                  <Text className="text-[13px] font-medium text-slate-500 leading-relaxed">{solution}</Text>
+                <View className="pt-5 border-t border-slate-200">
+                  <Text className="text-[9px] font-black text-emerald-600 uppercase tracking-widest mb-1.5">Our Solution</Text>
+                  <Text className="text-[12px] font-bold text-slate-600 leading-relaxed">{solution}</Text>
                 </View>
               </View>
             ))}
@@ -184,32 +204,32 @@ export default function LandingPage() {
         </View>
 
         {/* STATISTICS SECTION */}
-        <View className="py-16 px-6 bg-blue-50/50 border-y border-blue-100/50">
+        <View className="py-16 px-6 bg-slate-900">
           <View className="items-center mb-10">
-            <Text className="text-[10px] font-bold text-blue-600 uppercase tracking-[0.2em] mb-2">Platform Performance</Text>
-            <Text className="text-2xl font-bold text-slate-900 mb-3 tracking-tight text-center">Real-time Global Operations</Text>
-            <Text className="text-slate-500 text-xs font-medium text-center leading-relaxed">
+            <Text className="text-[10px] font-black text-blue-400 uppercase tracking-[0.2em] mb-2">Platform Performance</Text>
+            <Text className="text-3xl font-black text-white mb-4 tracking-tight text-center">Real-time Global Operations</Text>
+            <Text className="text-slate-400 text-[11px] font-bold text-center leading-relaxed">
               Our intelligent ecosystem processes thousands of data points daily, ensuring seamless coordination between vendors and customers while maintaining 99.9% uptime.
             </Text>
           </View>
 
           <View className="flex-row flex-wrap justify-between gap-y-4">
             {[
-              { icon: ShoppingBag, value: '50k+', label: 'Total Bookings', color: '#2563eb' },
-              { icon: Users, value: '12k+', label: 'Active Users', color: '#059669' },
-              { icon: Store, value: '250+', label: 'Active Vendors', color: '#9333ea' },
-              { icon: Heart, value: '98%', label: 'Satisfaction', color: '#e11d48' },
-              { icon: TrendingUp, value: '+45%', label: 'Revenue Growth', color: '#d97706' },
-              { icon: RefreshCw, value: '72%', label: 'Repeat Bookings', color: '#4f46e5' },
-              { icon: BarChart3, value: '$250k', label: 'Monthly Rev', color: '#3b82f6' },
-              { icon: AppWindow, value: '8.5k', label: 'Engagement', color: '#475569' },
+              { icon: ShoppingBag, value: '50k+', label: 'Total Bookings', color: '#60a5fa' },
+              { icon: Users, value: '12k+', label: 'Active Users', color: '#34d399' },
+              { icon: Store, value: '250+', label: 'Active Vendors', color: '#c084fc' },
+              { icon: Heart, value: '98%', label: 'Satisfaction', color: '#fb7185' },
+              { icon: TrendingUp, value: '+45%', label: 'Revenue Growth', color: '#fbbf24' },
+              { icon: RefreshCw, value: '72%', label: 'Repeat Bookings', color: '#818cf8' },
+              { icon: BarChart3, value: '$250k', label: 'Monthly Rev', color: '#60a5fa' },
+              { icon: AppWindow, value: '8.5k', label: 'Engagement', color: '#94a3b8' },
             ].map(({ icon: Icon, value, label, color }, i) => (
-              <View key={i} className="w-[48%] bg-white p-4 rounded-2xl border border-blue-100 shadow-sm items-center">
-                <View className="w-10 h-10 bg-blue-50 rounded-xl items-center justify-center mb-3">
+              <View key={i} className="w-[48%] bg-white/5 p-5 rounded-[28px] border border-white/10 items-center">
+                <View className="w-12 h-12 bg-white/10 rounded-[20px] items-center justify-center mb-4">
                   <Icon size={20} color={color} />
                 </View>
-                <Text className="text-xl font-bold text-slate-900 tracking-tight mb-1">{value}</Text>
-                <Text className="text-[9px] font-bold text-slate-400 uppercase tracking-widest text-center">{label}</Text>
+                <Text className="text-xl font-black text-white tracking-tight mb-1">{value}</Text>
+                <Text className="text-[9px] font-black text-slate-400 uppercase tracking-widest text-center">{label}</Text>
               </View>
             ))}
           </View>
@@ -217,10 +237,10 @@ export default function LandingPage() {
 
         {/* ABOUT SECTION */}
         <View className="py-16 px-6 bg-slate-50 border-b border-slate-100">
-          <Text className="text-[10px] font-bold text-blue-600 uppercase tracking-[0.2em] mb-3">Our Mission</Text>
-          <Text className="text-3xl font-bold text-slate-900 mb-6 leading-[40px] tracking-tight">Empowering the Future{'\n'}of Digital Car Care.</Text>
-          <Text className="text-slate-500 font-medium text-sm mb-8 leading-relaxed">
-            Chakachak is a leading SaaS provider dedicated to transforming the car wash industry. Our platform bridges the gap between premium vendors and busy customers through data-driven scheduling and automated business intelligence.
+          <Text className="text-[10px] font-black text-blue-600 uppercase tracking-[0.2em] mb-3">Our Mission</Text>
+          <Text className="text-3xl font-black text-slate-900 mb-6 leading-[38px] tracking-tight">Empowering the Future{'\n'}of Digital Car Care.</Text>
+          <Text className="text-slate-600 font-bold text-[13px] mb-8 leading-relaxed">
+            Chakaachak is a leading SaaS provider dedicated to transforming the car wash industry. Our platform bridges the gap between premium vendors and busy customers through data-driven scheduling and automated business intelligence.
           </Text>
 
           <View className="flex-row flex-wrap justify-between gap-y-4 mb-10">
@@ -233,49 +253,46 @@ export default function LandingPage() {
               <View key={i} className="w-[48%] flex-row items-start gap-2">
                 <CheckCircle2 size={16} color="#10b981" className="mt-0.5" />
                 <View className="flex-1">
-                  <Text className="text-[11px] font-bold text-slate-900 mb-1">{item.title}</Text>
-                  <Text className="text-[9px] font-medium text-slate-400">{item.desc}</Text>
+                  <Text className="text-[11px] font-black text-slate-900 mb-1">{item.title}</Text>
+                  <Text className="text-[9px] font-bold text-slate-500 leading-4">{item.desc}</Text>
                 </View>
               </View>
             ))}
           </View>
 
           <View className="flex-row flex-wrap justify-between gap-y-4">
-            <View className="w-[48%] bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
-              <Text className="text-2xl font-bold text-blue-600 mb-1">10+</Text>
-              <Text className="text-slate-400 font-bold text-[9px] uppercase tracking-wider">Years Experience</Text>
+            <View className="w-[48%] bg-white p-6 rounded-[32px] border border-slate-100 shadow-sm">
+              <Text className="text-3xl font-black text-blue-600 mb-2">10+</Text>
+              <Text className="text-slate-400 font-black text-[9px] uppercase tracking-widest leading-4">Years Experience</Text>
             </View>
-            <View className="w-[48%] bg-blue-600 p-5 rounded-2xl shadow-lg shadow-blue-200 mt-4">
-              <Text className="text-2xl font-bold text-white mb-1">500+</Text>
-              <Text className="text-blue-100 font-bold text-[9px] uppercase tracking-wider">Active Shops</Text>
+            <View className="w-[48%] bg-blue-600 p-6 rounded-[32px] shadow-lg shadow-blue-500/30 mt-4">
+              <Text className="text-3xl font-black text-white mb-2">500+</Text>
+              <Text className="text-blue-200 font-black text-[9px] uppercase tracking-widest leading-4">Active Shops</Text>
             </View>
-            <View className="w-[48%] bg-white p-5 rounded-2xl border border-slate-100 shadow-sm -mt-4">
-              <Text className="text-2xl font-bold text-emerald-600 mb-1">99%</Text>
-              <Text className="text-slate-400 font-bold text-[9px] uppercase tracking-wider">Service Uptime</Text>
+            <View className="w-[48%] bg-white p-6 rounded-[32px] border border-slate-100 shadow-sm -mt-4">
+              <Text className="text-3xl font-black text-slate-900 mb-2">99%</Text>
+              <Text className="text-slate-400 font-black text-[9px] uppercase tracking-widest leading-4">Service Uptime</Text>
             </View>
-            <View className="w-[48%] bg-slate-900 p-5 rounded-2xl shadow-xl">
-              <Globe color="#3b82f6" size={20} className="mb-2" />
-              <Text className="text-white font-bold text-[9px] uppercase tracking-wider">Global Reach</Text>
+            <View className="w-[48%] bg-slate-900 p-6 rounded-[32px] shadow-xl shadow-slate-900/30">
+              <Globe color="#3b82f6" size={24} className="mb-4" />
+              <Text className="text-white font-black text-[9px] uppercase tracking-widest leading-4">Global Reach</Text>
             </View>
           </View>
         </View>
 
         {/* FULL FOOTER */}
-        <View className="bg-slate-900 pt-16 pb-8 px-6">
+        <View className="bg-slate-900 pt-16 pb-12 px-6">
           <View className="mb-10">
-            <View className="flex-row items-center gap-2 mb-4">
-              <View className="w-8 h-8 bg-blue-600 rounded-lg items-center justify-center">
-                <Text className="text-white font-bold">C</Text>
-              </View>
-              <Text className="text-lg font-bold text-white tracking-tight">Chakachak</Text>
+            <View className="flex-row items-center gap-2 mb-6">
+              <Text className="text-xl font-black text-white tracking-tighter italic">CHAKAACHAK</Text>
             </View>
-            <Text className="text-slate-400 font-medium text-xs leading-relaxed mb-6">
+            <Text className="text-slate-400 font-bold text-[11px] leading-relaxed mb-8">
               The intelligent operating system for professional car wash services.
             </Text>
             <View className="flex-row items-center gap-4">
               {[MessageCircle, Share2, Link].map((Icon, i) => (
-                <View key={i} className="p-2 bg-white/10 rounded-lg">
-                  <Icon size={16} color="#cbd5e1" />
+                <View key={i} className="w-10 h-10 bg-white/5 rounded-[14px] items-center justify-center border border-white/10">
+                  <Icon size={16} color="#94a3b8" />
                 </View>
               ))}
             </View>
@@ -283,40 +300,40 @@ export default function LandingPage() {
 
           <View className="flex-row justify-between mb-10">
             <View className="flex-1 pr-4">
-              <Text className="text-white text-[11px] font-bold tracking-widest uppercase mb-4">Platform</Text>
+              <Text className="text-white text-[10px] font-black tracking-widest uppercase mb-5">Platform</Text>
               {['Dashboard', 'Vendor Portal', 'Subscription', 'API Docs'].map((item, i) => (
-                <Text key={i} className="text-slate-400 font-medium text-xs mb-3">{item}</Text>
+                <Text key={i} className="text-slate-400 font-bold text-[11px] mb-4">{item}</Text>
               ))}
             </View>
             <View className="flex-1">
-              <Text className="text-white text-[11px] font-bold tracking-widest uppercase mb-4">Company</Text>
-              {['About Us', 'Careers', 'Privacy', 'Terms'].map((item, i) => (
-                <Text key={i} className="text-slate-400 font-medium text-xs mb-3">{item}</Text>
+              <Text className="text-white text-[10px] font-black tracking-widest uppercase mb-5">Company</Text>
+              {['About Us', 'Careers', 'Privacy Policy', 'Terms of Service'].map((item, i) => (
+                <Text key={i} className="text-slate-400 font-bold text-[11px] mb-4">{item}</Text>
               ))}
             </View>
           </View>
 
-          <View className="mb-10">
-            <Text className="text-white text-[11px] font-bold tracking-widest uppercase mb-4">Contact</Text>
+          <View className="mb-12">
+            <Text className="text-white text-[10px] font-black tracking-widest uppercase mb-5">Contact Info</Text>
             <View className="space-y-4">
-              <View className="flex-row items-center gap-3">
+              <View className="flex-row items-center gap-4">
                 <Mail size={16} color="#3b82f6" />
-                <Text className="text-slate-400 font-medium text-xs">support@aquawash.saas</Text>
+                <Text className="text-slate-400 font-bold text-[11px]">support@chakaachak.saas</Text>
               </View>
-              <View className="flex-row items-center gap-3 mt-3">
+              <View className="flex-row items-center gap-4 mt-4">
                 <Phone size={16} color="#3b82f6" />
-                <Text className="text-slate-400 font-medium text-xs">+1 (234) 567-890</Text>
+                <Text className="text-slate-400 font-bold text-[11px]">+1 (234) 567-890</Text>
               </View>
-              <View className="flex-row items-center gap-3 mt-3">
+              <View className="flex-row items-center gap-4 mt-4">
                 <MapPin size={16} color="#3b82f6" />
-                <Text className="text-slate-400 font-medium text-xs">Silicon Valley, CA</Text>
+                <Text className="text-slate-400 font-bold text-[11px]">Silicon Valley, CA</Text>
               </View>
             </View>
           </View>
 
-          <View className="border-t border-white/10 pt-6">
-            <Text className="text-slate-500 text-[10px] font-bold uppercase tracking-[0.2em] w-full text-center">
-              © 2026 Chakachak SaaS. All rights reserved.
+          <View className="border-t border-white/10 pt-8">
+            <Text className="text-slate-500 text-[9px] font-black uppercase tracking-[0.2em] w-full text-center">
+              © 2026 Chakaachak SaaS. All rights reserved.
             </Text>
           </View>
         </View>

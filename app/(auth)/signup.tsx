@@ -22,8 +22,12 @@ export default function SignupScreen() {
   const router = useRouter();
   const { isLoading, error } = useSelector((state: RootState) => state.auth);
 
+  const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email);
+  const isValidPhone = formData.phone.length === 10;
+  const isFormValid = formData.fullName.length > 0 && isValidPhone && formData.password.length > 0 && isValidEmail;
+
   const handleSignup = async () => {
-    if (!formData.email || !formData.password || !formData.fullName) return;
+    if (!isFormValid) return;
     const resultAction = await dispatch(register(formData));
     if (register.fulfilled.match(resultAction)) {
       // Auto-redirection handled by RootLayout
@@ -41,31 +45,36 @@ export default function SignupScreen() {
       className="flex-1 bg-slate-900"
     >
       <StatusBar barStyle="light-content" backgroundColor="#0f172a" />
+      
+      {/* Top Navigation */}
+      <View className="px-6 pt-16 pb-2 flex-row items-center justify-between">
+        <TouchableOpacity 
+          onPress={() => router.replace('/')}
+          className="w-10 h-10 items-center justify-center bg-white/10 rounded-xl border border-white/20"
+          activeOpacity={0.7}
+        >
+          <ArrowLeft size={20} color="#ffffff" />
+        </TouchableOpacity>
+        <Text className="text-lg font-black text-white tracking-tighter italic">CHAKAACHAK</Text>
+      </View>
+
       <ScrollView 
-        contentContainerStyle={{ minHeight: height }}
+        contentContainerStyle={{ minHeight: height - 100 }}
         showsVerticalScrollIndicator={false}
         bounces={false}
       >
-        {/* Top Dark Section */}
-        <View className="px-8 pt-16 pb-8">
-          <View className="flex-row justify-between items-start mb-6">
-            <View className="flex-1 pr-4">
-              <Text className="text-3xl font-black text-white tracking-tight mb-2">Create Account</Text>
-              <Text className="text-slate-400 text-sm font-medium leading-relaxed">Join the Chakachak network today</Text>
-            </View>
-
-            <View className="w-12 h-12 bg-blue-600 rounded-2xl items-center justify-center shadow-lg shadow-blue-500/30 border border-blue-400/30">
-              <UserPlus color="white" size={24} />
-            </View>
-          </View>
+        {/* Premium Dark Section */}
+        <View className="px-8 pt-8 pb-10">
+          <Text className="text-4xl font-black text-white tracking-tight mb-2">Create Profile</Text>
+          <Text className="text-slate-400 text-sm font-bold leading-relaxed">Join the premium car care network today.</Text>
         </View>
 
-        {/* Bottom White Card */}
+        {/* Premium White Card */}
         <View className="flex-1 bg-white rounded-t-[40px] px-8 pt-10 pb-12 shadow-2xl">
           {error && (
-            <View className="bg-red-50 border border-red-100 p-4 rounded-2xl mb-8 flex-row items-center gap-3">
-              <AlertCircle size={18} color="#dc2626" />
-              <Text className="text-red-600 text-xs font-bold uppercase tracking-widest flex-1">{error}</Text>
+            <View className="bg-rose-50 border border-rose-100 p-5 rounded-[20px] mb-8 flex-row items-center gap-3 shadow-sm">
+              <AlertCircle size={18} color="#e11d48" />
+              <Text className="text-rose-600 text-[10px] font-black uppercase tracking-widest flex-1 leading-5">{error}</Text>
             </View>
           )}
 
@@ -86,61 +95,49 @@ export default function SignupScreen() {
               autoCapitalize="none"
               keyboardType="email-address"
               leftIcon={<Mail size={20} color="#94a3b8" />}
+              error={formData.email.length > 0 && !isValidEmail ? "Please enter a valid email address" : undefined}
             />
 
             <Input 
               label="Phone Number"
-              placeholder="+91 98765 43210"
+              placeholder="9876543210"
               value={formData.phone}
-              onChangeText={(text) => updateForm('phone', text)}
-              keyboardType="phone-pad"
+              onChangeText={(text) => {
+                const numericText = text.replace(/[^0-9]/g, '');
+                updateForm('phone', numericText);
+              }}
+              keyboardType="number-pad"
+              maxLength={10}
               leftIcon={<Phone size={20} color="#94a3b8" />}
+              error={formData.phone.length > 0 && formData.phone.length < 10 ? "Phone number must be 10 digits" : undefined}
             />
             
-            <Input 
-              label="Password"
-              placeholder="••••••••"
-              value={formData.password}
-              onChangeText={(text) => updateForm('password', text)}
-              isPassword
-              leftIcon={<Lock size={20} color="#94a3b8" />}
-            />
-
-            <View className="flex-row items-center flex-wrap mb-8 mt-2 px-1">
-              <Text className="text-slate-500 text-[11px] font-semibold leading-5">
-                By signing up, you agree to our{' '}
-              </Text>
-              <TouchableOpacity activeOpacity={0.7}>
-                <Text className="text-blue-600 text-[11px] font-bold">Terms of Service</Text>
-              </TouchableOpacity>
-              <Text className="text-slate-500 text-[11px] font-semibold leading-5"> and </Text>
-              <TouchableOpacity activeOpacity={0.7}>
-                <Text className="text-blue-600 text-[11px] font-bold">Privacy Policy</Text>
-              </TouchableOpacity>
+            <View className="mb-2">
+              <Input 
+                label="Password"
+                placeholder="••••••••"
+                value={formData.password}
+                onChangeText={(text) => updateForm('password', text)}
+                isPassword
+                leftIcon={<Lock size={20} color="#94a3b8" />}
+              />
             </View>
 
-            <View className="mt-auto gap-3">
+            <View className="mt-8 gap-3">
               <Button 
                 title="Create Secure Account"
                 onPress={handleSignup}
                 isLoading={isLoading}
+                disabled={!isFormValid}
                 icon={<UserPlus size={18} color="white" />}
               />
-              <TouchableOpacity 
-                onPress={() => router.replace('/')}
-                className="self-center py-3.5 px-6 bg-slate-100 rounded-xl flex-row items-center gap-2 border border-slate-200"
-                activeOpacity={0.7}
-              >
-                <ArrowLeft size={16} color="#0f172a" />
-                <Text className="text-slate-900 font-bold text-[11px] uppercase tracking-widest">Back to Home</Text>
-              </TouchableOpacity>
             </View>
           </View>
 
-          <View className="mt-8 items-center flex-row justify-center">
-            <Text className="text-slate-500 text-xs font-semibold">Already have an account? </Text>
-            <TouchableOpacity onPress={() => router.push('/(auth)/login')} activeOpacity={0.7} className="py-2">
-              <Text className="text-blue-600 text-xs font-bold uppercase tracking-wider">Sign In</Text>
+          <View className="mt-10 items-center flex-row justify-center pb-8">
+            <Text className="text-slate-500 text-[11px] font-black uppercase tracking-widest">Already have an account? </Text>
+            <TouchableOpacity onPress={() => router.push('/(auth)/login')} activeOpacity={0.7} className="py-2 px-1">
+              <Text className="text-blue-600 text-[11px] font-black uppercase tracking-widest">Sign In</Text>
             </TouchableOpacity>
           </View>
         </View>

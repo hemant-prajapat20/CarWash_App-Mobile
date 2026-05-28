@@ -23,9 +23,9 @@ export const Button: React.FC<ButtonProps> = ({
   const getContainerStyles = () => {
     switch (variant) {
       case 'secondary': return 'bg-slate-100 border border-slate-200';
-      case 'danger': return 'bg-red-500 shadow-md shadow-red-200';
+      case 'danger': return 'bg-rose-600 shadow-md shadow-rose-200';
       case 'outline': return 'bg-transparent border-2 border-slate-200';
-      default: return 'bg-blue-600 shadow-lg shadow-blue-200/50';
+      default: return 'bg-slate-900 shadow-lg shadow-slate-900/30';
     }
   };
 
@@ -39,17 +39,17 @@ export const Button: React.FC<ButtonProps> = ({
 
   return (
     <TouchableOpacity
-      activeOpacity={0.8}
+      activeOpacity={0.7}
       onPress={onPress}
       disabled={disabled || isLoading}
-      className={`h-14 rounded-2xl flex-row items-center justify-center px-6 transition-all ${getContainerStyles()} ${disabled ? 'opacity-50' : ''} ${className}`}
+      className={`h-[56px] rounded-[24px] flex-row items-center justify-center px-6 transition-all ${getContainerStyles()} ${disabled ? 'opacity-50' : ''} ${className}`}
     >
       {isLoading ? (
         <ActivityIndicator color={variant === 'secondary' || variant === 'outline' ? '#0f172a' : '#ffffff'} />
       ) : (
         <View className="flex-row items-center gap-2">
           {icon}
-          <Text className={`text-[15px] font-bold tracking-wide uppercase ${getTextStyles()}`}>
+          <Text className={`text-[12px] font-black tracking-widest uppercase ${getTextStyles()}`}>
             {title}
           </Text>
         </View>

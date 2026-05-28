@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { AlertCircle, ArrowLeft, Lock, LogIn, Mail, Waves } from 'lucide-react-native';
+import { AlertCircle, ArrowLeft, Lock, LogIn, Mail } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { Dimensions, KeyboardAvoidingView, Platform, ScrollView, StatusBar, Text, TouchableOpacity, View } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
@@ -18,8 +18,11 @@ export default function LoginScreen() {
   const router = useRouter();
   const { isLoading, error } = useSelector((state: RootState) => state.auth);
 
+  const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const isFormValid = email.length > 0 && password.length > 0 && isValidEmail;
+
   const handleLogin = async () => {
-    if (!email || !password) return;
+    if (!isFormValid) return;
     const resultAction = await dispatch(login({ email, password }));
     if (login.fulfilled.match(resultAction)) {
       // Navigation is handled by RootLayout's useEffect based on role
@@ -32,31 +35,36 @@ export default function LoginScreen() {
       className="flex-1 bg-slate-900"
     >
       <StatusBar barStyle="light-content" backgroundColor="#0f172a" />
+      
+      {/* Top Navigation */}
+      <View className="px-6 pt-16 pb-2 flex-row items-center justify-between">
+        <TouchableOpacity 
+          onPress={() => router.replace('/')}
+          className="w-10 h-10 items-center justify-center bg-white/10 rounded-xl border border-white/20"
+          activeOpacity={0.7}
+        >
+          <ArrowLeft size={20} color="#ffffff" />
+        </TouchableOpacity>
+        <Text className="text-lg font-black text-white tracking-tighter italic">CHAKAACHAK</Text>
+      </View>
+
       <ScrollView
-        contentContainerStyle={{ minHeight: height }}
+        contentContainerStyle={{ minHeight: height - 100 }}
         showsVerticalScrollIndicator={false}
         bounces={false}
       >
-        {/* Top Dark Section */}
-        <View className="px-8 pt-16 pb-10">
-          <View className="flex-row justify-between items-start mb-2">
-            <View className="flex-1 pr-4">
-              <Text className="text-4xl font-black text-white tracking-tight mb-2">Welcome Back</Text>
-              <Text className="text-slate-400 text-sm font-medium leading-relaxed">Sign in to manage your car care services</Text>
-            </View>
-
-            <View className="w-16 h-16 bg-blue-600 rounded-[20px] items-center justify-center shadow-lg shadow-blue-500/30 border border-blue-400/30">
-              <Waves color="white" size={32} strokeWidth={2.5} />
-            </View>
-          </View>
+        {/* Premium Dark Section */}
+        <View className="px-8 pt-8 pb-10">
+          <Text className="text-4xl font-black text-white tracking-tight mb-2">Welcome Back</Text>
+          <Text className="text-slate-400 text-sm font-bold leading-relaxed">Sign in to access your dashboard.</Text>
         </View>
 
-        {/* Bottom White Card */}
-        <View className="flex-1 bg-white rounded-t-[40px] px-8 pt-20 pb-12 shadow-2xl">
+        {/* Premium White Card */}
+        <View className="flex-1 bg-white rounded-t-[40px] px-8 pt-12 pb-12 shadow-2xl">
           {error && (
-            <View className="bg-red-50 border border-red-100 p-4 rounded-2xl mb-8 flex-row items-center gap-3">
-              <AlertCircle size={18} color="#dc2626" />
-              <Text className="text-red-600 text-xs font-bold uppercase tracking-widest flex-1">{error}</Text>
+            <View className="bg-rose-50 border border-rose-100 p-5 rounded-[20px] mb-8 flex-row items-center gap-3 shadow-sm">
+              <AlertCircle size={18} color="#e11d48" />
+              <Text className="text-rose-600 text-[10px] font-black uppercase tracking-widest flex-1 leading-5">{error}</Text>
             </View>
           )}
 
@@ -72,46 +80,38 @@ export default function LoginScreen() {
               autoCapitalize="none"
               keyboardType="email-address"
               leftIcon={<Mail size={20} color="#94a3b8" />}
+              error={email.length > 0 && !isValidEmail ? "Please enter a valid email address" : undefined}
             />
 
-            <Input
-              label="Password"
-              placeholder="••••••••"
-              value={password}
-              onChangeText={(text) => {
-                setPassword(text);
-                if (error) dispatch(clearError());
-              }}
-              isPassword
-              leftIcon={<Lock size={20} color="#94a3b8" />}
-            />
+            <View className="mb-2">
+              <Input
+                label="Password"
+                placeholder="••••••••"
+                value={password}
+                onChangeText={(text) => {
+                  setPassword(text);
+                  if (error) dispatch(clearError());
+                }}
+                isPassword
+                leftIcon={<Lock size={20} color="#94a3b8" />}
+              />
+            </View>
 
-            <TouchableOpacity className="items-end mb-6 mt-1" activeOpacity={0.7}>
-              <Text className="text-blue-600 text-[11px] font-black uppercase tracking-widest">Forgot Password?</Text>
-            </TouchableOpacity>
-
-            <View className="mt-4 gap-4">
+            <View className="mt-8 gap-4">
               <Button
                 title="Sign In Securely"
                 onPress={handleLogin}
                 isLoading={isLoading}
+                disabled={!isFormValid}
                 icon={<LogIn size={18} color="white" />}
               />
-              <TouchableOpacity
-                onPress={() => router.replace('/')}
-                className="self-center py-3.5 px-6 bg-slate-100 rounded-xl flex-row items-center gap-2 border border-slate-200"
-                activeOpacity={0.7}
-              >
-                <ArrowLeft size={16} color="#0f172a" />
-                <Text className="text-slate-900 font-bold text-[11px] uppercase tracking-widest">Back to Home</Text>
-              </TouchableOpacity>
             </View>
           </View>
 
-          <View className="mt-2 items-center flex-row justify-center pb-10">
-            <Text className="text-slate-500 text-xs font-semibold">New to Chakachak? </Text>
-            <TouchableOpacity onPress={() => router.push('/(auth)/signup')} activeOpacity={0.7} className="py-2">
-              <Text className="text-blue-600 text-xs font-bold uppercase tracking-wider">Create Account</Text>
+          <View className="mt-10 items-center flex-row justify-center pb-10">
+            <Text className="text-slate-500 text-[11px] font-black uppercase tracking-widest">New to Chakaachak? </Text>
+            <TouchableOpacity onPress={() => router.push('/(auth)/signup')} activeOpacity={0.7} className="py-2 px-1">
+              <Text className="text-blue-600 text-[11px] font-black uppercase tracking-widest">Create Account</Text>
             </TouchableOpacity>
           </View>
         </View>

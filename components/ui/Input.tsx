@@ -26,17 +26,17 @@ export const Input: React.FC<InputProps> = ({
   const shouldHideText = isSecure && !showPassword;
 
   return (
-    <View className={`w-full mb-5 ${containerStyle}`}>
+    <View className={`w-full mb-6 ${containerStyle}`}>
       {label && (
-        <Text className="text-slate-600 text-[11px] font-bold uppercase tracking-[1px] mb-2 ml-1">
+        <Text className="text-slate-500 text-[10px] font-black uppercase tracking-widest mb-2 ml-1">
           {label}
         </Text>
       )}
       <View 
-        className={`h-14 bg-slate-50/80 border-2 ${
-          error ? 'border-red-400 bg-red-50/50' : 
-          isFocused ? 'border-blue-500 bg-white' : 'border-slate-100'
-        } rounded-2xl px-4 flex-row items-center`}
+        className={`h-14 bg-slate-50 border-2 ${
+          error ? 'border-rose-400 bg-rose-50/50' : 
+          isFocused ? 'border-slate-900 bg-white shadow-sm' : 'border-slate-100/80'
+        } rounded-[20px] px-4 flex-row items-center transition-all`}
       >
         {leftIcon && (
           <View className="mr-3 opacity-70">
@@ -45,7 +45,7 @@ export const Input: React.FC<InputProps> = ({
         )}
         
         <TextInput
-          className="flex-1 text-slate-900 text-[15px] font-semibold h-full"
+          className="flex-1 text-slate-900 text-[14px] font-bold h-full"
           placeholderTextColor="#94a3b8"
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
@@ -68,7 +68,7 @@ export const Input: React.FC<InputProps> = ({
         )}
       </View>
       {error && (
-        <Text className="text-red-500 text-[10px] font-bold mt-1.5 ml-1 uppercase tracking-wider">
+        <Text className="text-rose-500 text-[9px] font-black mt-2 ml-1 uppercase tracking-widest">
           {error}
         </Text>
       )}

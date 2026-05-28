@@ -171,37 +171,6 @@ export default function VendorDashboard() {
             </View>
           </View>
 
-          {/* Revenue Overview */}
-          <View className="px-6 mb-6">
-            <View className="bg-white rounded-[24px] p-5 shadow-sm border border-slate-100">
-              <View className="flex-row justify-between items-center mb-6">
-                <Text className="text-[14px] font-bold text-slate-900">Revenue Overview</Text>
-              </View>
-              
-              <View className="h-40 flex-row items-end justify-between pt-4 pb-6 relative">
-                <View className="absolute left-0 right-0 top-4 h-[1px] bg-slate-50" />
-                <View className="absolute left-0 right-0 top-[40%] h-[1px] bg-slate-50" />
-                <View className="absolute left-0 right-0 top-[75%] h-[1px] bg-slate-50" />
-
-                {[20, 40, 30, 80, 50, 70, 90].map((height, idx) => {
-                  const days = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-                  const isToday = idx === new Date().getDay();
-                  return (
-                    <View key={idx} className="items-center w-[12%]">
-                      <View 
-                        className={`w-full rounded-t-sm ${isToday ? 'bg-blue-600' : 'bg-blue-100'}`} 
-                        style={{ height: `${height}%` }} 
-                      />
-                      <Text className={`text-[10px] mt-2 ${isToday ? 'text-blue-600 font-bold' : 'text-slate-400'}`}>
-                        {days[idx]}
-                      </Text>
-                    </View>
-                  );
-                })}
-              </View>
-            </View>
-          </View>
-
           {/* Recent Transactions Section */}
           <View className="px-6 mb-6">
             <View className="bg-white rounded-[24px] p-5 shadow-sm border border-slate-100">
@@ -228,7 +197,9 @@ export default function VendorDashboard() {
                     <Text className="text-[10px] text-slate-400 mt-0.5">{tx.date}</Text>
                   </View>
                   <View className="items-end">
-                    <Text className="text-[14px] font-black text-emerald-500 mb-1">₹{tx.amt}</Text>
+                    <Text className="text-[14px] font-black text-emerald-500 mb-1">
+                      ₹{String(tx.amt || '').replace('₹', '').replace('+', '')}{String(tx.amt || '').includes('+') ? '+' : ''}
+                    </Text>
                   </View>
                 </TouchableOpacity>
               ))}

@@ -16,7 +16,7 @@ export default function NotificationsScreen() {
   const { unreadCount, loading } = useSelector((state: RootState) => state.notifications);
 
   useEffect(() => {
-    dispatch(fetchNotifications(1));
+    dispatch(fetchNotifications());
   }, [dispatch]);
 
   const handleMarkAllRead = () => {

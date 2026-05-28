@@ -136,7 +136,7 @@ export default function VendorBookings() {
         bookingTotalMins = hour * 60 + parseInt(m);
       }
     }
-    const isExpired = !isPlan && bookingDateStr && bookingDateStr < currentISTDateStr && ['Pending', 'Confirmed'].includes(booking.status);
+    const isExpired = Boolean(!isPlan && bookingDateStr && bookingDateStr < currentISTDateStr && ['Pending', 'Confirmed'].includes(booking.status));
     const isToday = !isPlan && bookingDateStr === currentISTDateStr;
     const isStartingSoon = isToday && booking.status === 'Confirmed' && (bookingTotalMins - currentISTTotalMins > 0) && (bookingTotalMins - currentISTTotalMins <= 60);
 
@@ -257,7 +257,7 @@ export default function VendorBookings() {
                 }
               }
 
-              const isExpired = !isPlan && bookingDateStr && bookingDateStr < currentISTDateStr && ['Pending', 'Confirmed'].includes(booking.status);
+              const isExpired = Boolean(!isPlan && bookingDateStr && bookingDateStr < currentISTDateStr && ['Pending', 'Confirmed'].includes(booking.status));
               const isFutureDate = !isPlan && bookingDateStr && bookingDateStr > currentISTDateStr;
               const isFutureTimeToday = !isPlan && bookingDateStr === currentISTDateStr && currentISTTotalMins < bookingTotalMins;
               const cannotStartYet = isFutureDate || isFutureTimeToday;

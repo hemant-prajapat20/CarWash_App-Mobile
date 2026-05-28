@@ -217,7 +217,7 @@ export default function MyBookings() {
           </View>
         ) : (
           <FlatList 
-            data={[...bookings].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())}
+            data={[...bookings].sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())}
             renderItem={renderBooking}
             keyExtractor={(item: any) => item._id}
             contentContainerStyle={{ paddingBottom: 40 }}

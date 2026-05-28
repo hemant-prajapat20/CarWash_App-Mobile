@@ -170,7 +170,7 @@ export default function VendorReports() {
           <ScrollView 
             horizontal 
             showsHorizontalScrollIndicator={false} 
-            contentContainerStyle={{ paddingHorizontal: 24, gap: 12, paddingBottom: 20 }}
+            contentContainerStyle={{ paddingHorizontal: 24, gap: 20, paddingBottom: 20 }}
           >
             {[
               { label: 'Total Revenue', value: `₹${(summary.totalRevenue || 0).toLocaleString()}`, sub: 'Gross earnings', icon: DollarSign, color: '#10b981', bg: 'bg-emerald-50' },
@@ -180,7 +180,7 @@ export default function VendorReports() {
               { label: 'GST Liability', value: `₹${(summary.totalGst || 0).toLocaleString()}`, sub: 'Inclusive 18%', icon: Scale, color: '#ef4444', bg: 'bg-rose-50' },
               { label: 'Total Patrons', value: summary.totalCustomers || 0, sub: 'Unique customers', icon: Users, color: '#06b6d4', bg: 'bg-cyan-50' },
             ].map((kpi, i) => (
-              <View key={i} className="w-40 bg-white border border-slate-100 rounded-[28px] p-5 shadow-sm mr-3">
+              <View key={i} className="w-[150px] bg-white border border-slate-100 rounded-[28px] p-5 shadow-sm">
                 <View className="flex-row justify-between items-start mb-4">
                   <View className={`w-10 h-10 rounded-2xl items-center justify-center ${kpi.bg}`}>
                     <kpi.icon size={18} color={kpi.color} />
@@ -200,7 +200,7 @@ export default function VendorReports() {
             {(activeTab === 'all' || activeTab === 'revenue') && (
               <React.Fragment>
               {/* Revenue Growth chart */}
-              <View className="mx-6 bg-white border border-slate-100 rounded-[40px] p-6 shadow-sm">
+              <View className="mx-6 mb-6 bg-white border border-slate-100 rounded-[40px] p-6 shadow-sm">
                 <View className="flex-row justify-between items-center mb-10">
                   <View className="flex-row items-center gap-3">
                     <View className="w-14 h-14 bg-blue-50 rounded-[20px] items-center justify-center">
@@ -258,7 +258,7 @@ export default function VendorReports() {
             {activeTab === 'all' && (
               <React.Fragment>
               {/* Channel Split Card (Online vs Cash) */}
-              <View className="mx-6 bg-white border border-slate-100 rounded-[36px] p-6 shadow-sm">
+              <View className="mx-6 mb-6 bg-white border border-slate-100 rounded-[36px] p-6 shadow-sm">
                 <View className="flex-row justify-between items-center mb-6">
                   <View>
                     <Text className="text-sm font-black text-slate-900 uppercase">Channel Payments</Text>
@@ -289,7 +289,7 @@ export default function VendorReports() {
               </View>
 
               {/* Service delivery mode Split (Shop vs Home) */}
-              <View className="mx-6 bg-white border border-slate-100 rounded-[36px] p-6 shadow-sm">
+              <View className="mx-6 mb-6 bg-white border border-slate-100 rounded-[36px] p-6 shadow-sm">
                 <View className="flex-row justify-between items-center mb-6">
                   <View>
                     <Text className="text-sm font-black text-slate-900 uppercase">Delivery Mode Split</Text>
@@ -309,7 +309,7 @@ export default function VendorReports() {
               </View>
 
               {/* Recent Transactions list */}
-              <View className="mx-6 bg-white border border-slate-100 rounded-[40px] p-6 shadow-sm">
+              <View className="mx-6 mb-6 bg-white border border-slate-100 rounded-[40px] p-6 shadow-sm">
                 <View className="flex-row justify-between items-center mb-6">
                   <View>
                     <Text className="text-sm font-black text-slate-900 uppercase">Recent Activity</Text>
@@ -362,7 +362,7 @@ export default function VendorReports() {
               TAB CONTENT 2: REVENUE TRENDS (LEDGER)
              ======================================================== */}
           {(activeTab === 'all' || activeTab === 'revenue') && (
-            <View className="mx-6 bg-white border border-slate-100 rounded-[40px] p-6 shadow-sm">
+            <View className="mx-6 mb-6 bg-white border border-slate-100 rounded-[40px] p-6 shadow-sm">
               <View className="mb-6">
                 <Text className="text-sm font-black text-slate-900 uppercase">Monthly Growth Ledger</Text>
                 <Text className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">Financial Ledgers Breakdown</Text>
@@ -405,7 +405,7 @@ export default function VendorReports() {
           {(activeTab === 'all' || activeTab === 'gst') && (
             <View className="space-y-6">
               {/* Base split stats boxes */}
-              <View className="mx-6 bg-white border border-slate-100 rounded-[36px] p-6 shadow-sm space-y-4">
+              <View className="mx-6 mb-6 bg-white border border-slate-100 rounded-[36px] p-6 shadow-sm space-y-4">
                 <View className="flex-row justify-between items-center mb-2">
                   <View>
                     <Text className="text-sm font-black text-slate-900 uppercase">GST Tax Aggregates</Text>
@@ -443,7 +443,7 @@ export default function VendorReports() {
               </View>
 
               {/* GST compliance detailed breakdown ledger */}
-              <View className="mx-6 bg-white border border-slate-100 rounded-[40px] p-6 shadow-sm">
+              <View className="mx-6 mb-6 bg-white border border-slate-100 rounded-[40px] p-6 shadow-sm">
                 <View className="mb-6">
                   <Text className="text-sm font-black text-slate-900 uppercase">Compliance Log Ledger</Text>
                   <Text className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">Legally compliant GST report splits</Text>
@@ -503,7 +503,7 @@ export default function VendorReports() {
           {(activeTab === 'all' || activeTab === 'packages') && (
             <View className="space-y-6">
               {/* Popular Package Info Card */}
-              <View className="mx-6 bg-white border border-slate-100 rounded-[36px] p-6 shadow-sm flex-row items-center gap-4">
+              <View className="mx-6 mb-6 bg-white border border-slate-100 rounded-[36px] p-6 shadow-sm flex-row items-center gap-4">
                 <View className="w-14 h-14 bg-amber-50 rounded-[20px] items-center justify-center">
                   <Award size={26} color="#d97706" />
                 </View>
@@ -519,7 +519,7 @@ export default function VendorReports() {
               </View>
 
               {/* Service performance list */}
-              <View className="mx-6 bg-white border border-slate-100 rounded-[40px] p-6 shadow-sm">
+              <View className="mx-6 mb-6 bg-white border border-slate-100 rounded-[40px] p-6 shadow-sm">
                 <View className="mb-6">
                   <Text className="text-sm font-black text-slate-900 uppercase">Service Split Ledger</Text>
                   <Text className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">Sales volume & gross revenue breakdown</Text>
@@ -553,7 +553,7 @@ export default function VendorReports() {
               TAB CONTENT 5: PATRONS (CUSTOMERS)
              ======================================================== */}
           {(activeTab === 'all' || activeTab === 'customers') && (
-            <View className="mx-6 bg-white border border-slate-100 rounded-[40px] p-6 shadow-sm">
+            <View className="mx-6 mb-6 bg-white border border-slate-100 rounded-[40px] p-6 shadow-sm">
               <View className="mb-6">
                 <Text className="text-sm font-black text-slate-900 uppercase">Top Patrons Leaderboard</Text>
                 <Text className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">Unique customer revenue spend logs</Text>
@@ -589,7 +589,7 @@ export default function VendorReports() {
               TAB CONTENT 6: SUBSCRIPTIONS
              ======================================================== */}
           {(activeTab === 'all' || activeTab === 'subscriptions') && (
-            <View className="mx-6 bg-white border border-slate-100 rounded-[40px] p-6 shadow-sm">
+            <View className="mx-6 mb-6 bg-white border border-slate-100 rounded-[40px] p-6 shadow-sm">
               <View className="mb-6">
                 <Text className="text-sm font-black text-slate-900 uppercase">Active Plans Ledger</Text>
                 <Text className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">Log of customer active subscriptions</Text>

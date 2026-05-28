@@ -1,22 +1,22 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, 
-  ActivityIndicator, RefreshControl 
-, Image } from 'react-native';
-import { Download, Receipt, AlertCircle, Loader2, Menu, Printer , User } from 'lucide-react-native';
+  ActivityIndicator, RefreshControl, Image, TextInput } from 'react-native';
+import { Receipt, Menu, User, Search, Filter, Bell } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import api from '../../services/api';
 import { useNavigation, useRouter } from 'expo-router';
 import { DrawerActions } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
-import { HeaderNotificationIcon } from '../../components/HeaderNotificationIcon';
 
 export default function VendorTransactions() {
   const { user } = useSelector((state: any) => state.auth);
+  const { unreadCount } = useSelector((state: any) => state.notifications || { unreadCount: 0 });
   const router = useRouter();
   const navigation = useNavigation();
   const [transactions, setTransactions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const fetchTransactions = async () => {
     try {
@@ -51,104 +51,128 @@ export default function VendorTransactions() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-blue-600" edges={['top']}>
-      {/* Top Navbar Matching Web */}
-      <View className="bg-blue-600 pt-2 pb-3 px-4 flex-row justify-between items-center z-10 shadow-sm shadow-blue-900/20">
-        <View className="flex-row items-center gap-3">
-          <TouchableOpacity 
-            onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
-            className="w-10 h-10 items-center justify-center rounded-xl bg-white/10"
-          >
-            <Menu size={20} color="#ffffff" />
-          </TouchableOpacity>
-          <View>
-            <Text className="text-lg font-black text-white tracking-tighter">Revenue Log</Text>
-            <Text className="text-[8px] font-bold text-blue-200 uppercase tracking-widest mt-0.5">Financial History</Text>
+    <View className="flex-1 bg-[#F8FAFC]">
+      {/* Blue Header Background */}
+      <View className="absolute top-0 left-0 right-0 h-[200px] bg-blue-600 rounded-b-[40px]" />
+      
+      <SafeAreaView className="flex-1" edges={['top']}>
+        {/* Custom Premium Header */}
+        <View className="pt-2 pb-6 px-6 flex-row justify-between items-center z-10">
+          <View className="flex-row items-center gap-4">
+            <TouchableOpacity 
+              onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
+              className="w-10 h-10 items-center justify-center rounded-full bg-white/10"
+            >
+              <Menu size={22} color="#ffffff" />
+            </TouchableOpacity>
+            <View>
+              <Text className="text-[22px] font-bold text-white tracking-tighter leading-tight">Transactions</Text>
+              <Text className="text-blue-100 text-[12px] mt-0.5">View your financial history</Text>
+            </View>
           </View>
-        </View>
-
-        <View className="flex-row items-center gap-3">
-          <HeaderNotificationIcon role="vendor" theme="dark" />
-          <TouchableOpacity onPress={() => router.push('/(vendor)/profile')} className="flex-row items-center gap-2">
-            <View className="w-9 h-9 bg-white/10 rounded-full items-center justify-center border border-white/20 overflow-hidden">
+          <View className="flex-row items-center gap-2">
+            <TouchableOpacity onPress={() => router.push('/(vendor)/notifications' as any)} className="w-10 h-10 items-center justify-center rounded-full bg-white/10 relative">
+              <Bell size={20} color="#ffffff" />
+              {unreadCount > 0 && (
+                <View className="absolute top-2 right-2.5 w-2 h-2 bg-red-500 rounded-full border border-blue-600" />
+              )}
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => router.push('/(vendor)/profile')} className="w-10 h-10 rounded-full border border-white/20 overflow-hidden">
                {user?.avatar ? (
                  <Image source={{ uri: user.avatar }} className="w-full h-full" />
                ) : (
-                 <User size={16} color="#ffffff" />
+                 <View className="w-full h-full bg-white/10 items-center justify-center"><User size={20} color="#ffffff" /></View>
                )}
-            </View>
-          </TouchableOpacity>
+            </TouchableOpacity>
+          </View>
         </View>
-      </View>
 
-      <ScrollView 
-        className="flex-1 bg-slate-50" 
-        showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-      >
-        
-        
-
-        <View className="px-6 pt-6 pb-20">
-          {transactions.length === 0 ? (
-            <View className="items-center py-20 bg-white rounded-[40px] border border-dashed border-slate-200">
-              <Receipt size={48} color="#cbd5e1" className="mb-4 opacity-50" />
-              <Text className="text-slate-900 font-bold text-base mb-1">No Transactions</Text>
-              <Text className="text-[10px] font-bold text-slate-400 uppercase tracking-widest text-center px-8 leading-4">
-                When customers pay, their history will appear here.
-              </Text>
-            </View>
-          ) : (
-            transactions.map((tx) => (
-              <View key={tx.id} className="bg-white border border-slate-100 rounded-[32px] p-6 shadow-sm mb-4">
-                <View className="flex-row justify-between items-center mb-5">
-                  <TouchableOpacity 
-                    onPress={() => router.push(`/invoice/${tx.bookingId}` as any)}
-                    className="bg-blue-50 px-3 py-1 rounded-xl flex-row items-center gap-2"
-                  >
-                    <Printer size={12} color="#2563eb" />
-                    <Text className="text-[10px] font-black text-blue-600 font-mono tracking-tighter uppercase">{tx.id}</Text>
-                  </TouchableOpacity>
-                  <View className={`px-3 py-1 rounded-xl ${
-                    tx.status === 'Success' ? 'bg-emerald-50' : 
-                    tx.status === 'Refund' ? 'bg-amber-50' : 
-                    'bg-rose-50'
-                  }`}>
-                    <Text className={`text-[9px] font-black uppercase tracking-widest ${
-                      tx.status === 'Success' ? 'text-emerald-600' : 
-                      tx.status === 'Refund' ? 'text-amber-600' : 
-                      'text-rose-600'
-                    }`}>
-                      {tx.status}
-                    </Text>
-                  </View>
-                </View>
-
-                <View className="flex-row justify-between items-end pt-2">
-                  <View className="flex-1">
-                    <Text className="text-[9px] font-black text-slate-300 uppercase tracking-widest mb-1">Customer</Text>
-                    <Text className="text-sm font-black text-slate-900 mb-4">{tx.cust}</Text>
-
-                    <Text className="text-[9px] font-black text-slate-300 uppercase tracking-widest mb-1">Date & Time</Text>
-                    <View className="flex-row items-center gap-2">
-                      <Text className="text-xs font-bold text-slate-500">{tx.date}</Text>
-                      <View className="w-1 h-1 bg-slate-200 rounded-full" />
-                      <Text className="text-[10px] font-bold text-slate-400 uppercase tracking-tight">{tx.time}</Text>
-                    </View>
-                  </View>
-
-                  <View className="items-end">
-                    <Text className="text-[9px] font-black text-slate-300 uppercase tracking-widest mb-1">Amount</Text>
-                    <Text className={`text-xl font-black ${tx.amt.startsWith('+') ? 'text-emerald-600' : 'text-rose-600'}`}>
-                      {tx.amt}
-                    </Text>
-                  </View>
-                </View>
+        <ScrollView 
+          className="flex-1"
+          showsVerticalScrollIndicator={false}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#ffffff" />}
+          contentContainerStyle={{ paddingBottom: 40 }}
+        >
+          {/* Search Card Overlapping */}
+          <View className="px-6 mb-6">
+            <View className="bg-white rounded-[20px] p-2 flex-row justify-between items-center shadow-sm border border-slate-100">
+              <View className="flex-row items-center gap-3 px-3 flex-1">
+                <Search size={18} color="#94a3b8" />
+                <TextInput
+                  placeholder="Search transactions..."
+                  placeholderTextColor="#94a3b8"
+                  value={searchQuery}
+                  onChangeText={setSearchQuery}
+                  className="flex-1 text-[13px] font-medium text-slate-800 h-10"
+                />
               </View>
-            ))
-          )}
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+            </View>
+          </View>
+
+          <View className="px-6 pb-20">
+            {transactions.length === 0 ? (
+              <View className="items-center py-20 bg-white rounded-[32px] border border-dashed border-slate-200">
+                <Receipt size={48} color="#cbd5e1" className="mb-4 opacity-50" />
+                <Text className="text-slate-900 font-bold text-base mb-1">No Transactions</Text>
+                <Text className="text-[10px] font-bold text-slate-400 uppercase tracking-widest text-center px-8 leading-4">
+                  When customers pay, their history will appear here.
+                </Text>
+              </View>
+            ) : (
+              <View className="bg-white rounded-[24px] p-5 shadow-sm border border-slate-100">
+                <Text className="text-[14px] font-bold text-slate-900 tracking-tight mb-4">All Transactions</Text>
+                {transactions
+                  .filter((tx) => 
+                    (tx.cust || '').toLowerCase().includes(searchQuery.toLowerCase()) || 
+                    (tx.id || '').toLowerCase().includes(searchQuery.toLowerCase())
+                  )
+                  .map((tx, idx) => (
+                  <TouchableOpacity 
+                    key={tx.id || idx} 
+                    activeOpacity={0.6} 
+                    onPress={() => router.push(`/invoice/${tx.bookingId || tx.id}` as any)}
+                    className="flex-row items-center py-3 border-b border-slate-50 last:border-b-0"
+                  >
+                    <View className="w-12 h-12 bg-blue-50 rounded-2xl items-center justify-center mr-4">
+                      <Receipt size={20} color="#3b82f6" />
+                    </View>
+                    
+                    <View className="flex-1">
+                      <Text className="text-[14px] font-bold text-slate-900 mb-1" numberOfLines={1}>
+                        {tx.cust || 'Customer'}
+                      </Text>
+                      <View className="flex-row items-center gap-2">
+                        <Text className="text-[11px] font-medium text-slate-500">{tx.date}</Text>
+                        <View className="w-1 h-1 bg-slate-300 rounded-full" />
+                        <Text className="text-[11px] font-medium text-slate-500">{tx.time}</Text>
+                      </View>
+                    </View>
+
+                    <View className="items-end">
+                      <Text className={`text-[15px] font-black mb-1.5 ${tx.amt.startsWith('-') ? 'text-rose-600' : 'text-emerald-600'}`}>
+                        {tx.amt.startsWith('-') ? tx.amt : `+₹${tx.amt.replace(/[^0-9.]/g, '')}`}
+                      </Text>
+                      <View className={`px-2 py-0.5 rounded-md ${
+                        tx.status === 'Success' ? 'bg-emerald-50' : 
+                        tx.status === 'Refund' ? 'bg-amber-50' : 
+                        'bg-rose-50'
+                      }`}>
+                        <Text className={`text-[9px] font-bold uppercase tracking-widest ${
+                          tx.status === 'Success' ? 'text-emerald-600' : 
+                          tx.status === 'Refund' ? 'text-amber-600' : 
+                          'text-rose-600'
+                        }`}>
+                          {tx.status || 'Completed'}
+                        </Text>
+                      </View>
+                    </View>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            )}
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    </View>
   );
 }

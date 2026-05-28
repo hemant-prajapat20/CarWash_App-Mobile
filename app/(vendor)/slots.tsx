@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, 
   ActivityIndicator, RefreshControl, Modal, TextInput, Alert 
 , Image } from 'react-native';
-import { Clock, Plus, Trash2, Edit2, Calendar, X, Save, Menu , User } from 'lucide-react-native';
+import { Clock, Plus, Trash2, Edit2, Calendar, X, Save, Menu , User, Bell } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import api from '../../services/api';
 import { useRouter, useNavigation } from 'expo-router';
@@ -22,6 +22,7 @@ interface Slot {
 
 export default function VendorSlots() {
   const { user } = useSelector((state: any) => state.auth);
+  const { unreadCount } = useSelector((state: any) => state.notifications || { unreadCount: 0 });
   const router = useRouter();
   const navigation = useNavigation();
   const [slots, setSlots] = useState<Slot[]>([]);
@@ -141,51 +142,61 @@ export default function VendorSlots() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-blue-600" edges={['top']}>
-      {/* Top Navbar Matching Web */}
-      <View className="bg-blue-600 pt-2 pb-3 px-4 flex-row justify-between items-center z-10 shadow-sm shadow-blue-900/20">
-        <View className="flex-row items-center gap-3">
-          <TouchableOpacity 
-            onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
-            className="w-10 h-10 items-center justify-center rounded-xl bg-white/10"
-          >
-            <Menu size={20} color="#ffffff" />
-          </TouchableOpacity>
-          <View>
-            <Text className="text-lg font-black text-white tracking-tighter">Slot Management</Text>
-            <Text className="text-[8px] font-bold text-blue-200 uppercase tracking-widest mt-0.5">Availability Control</Text>
-          </View>
-        </View>
+    <View className="flex-1 bg-[#F8FAFC]">
+      {/* Blue Header Background */}
+      <View className="absolute top-0 left-0 right-0 h-[200px] bg-blue-600 rounded-b-[40px]" />
 
-        <View className="flex-row items-center gap-3">
-          <HeaderNotificationIcon role="vendor" theme="dark" />
-          <TouchableOpacity onPress={() => router.push('/(vendor)/profile')} className="flex-row items-center gap-2">
-            <View className="w-9 h-9 bg-white/10 rounded-full items-center justify-center border border-white/20 overflow-hidden">
+      <SafeAreaView className="flex-1" edges={['top']}>
+        {/* Custom Premium Header */}
+        <View className="pt-2 pb-6 px-6 flex-row justify-between items-center z-10">
+          <View className="flex-row items-center gap-4">
+            <TouchableOpacity 
+              onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
+              className="w-10 h-10 items-center justify-center rounded-full bg-white/10"
+            >
+              <Menu size={22} color="#ffffff" />
+            </TouchableOpacity>
+            <View>
+              <Text className="text-[22px] font-bold text-white tracking-tighter leading-tight">Slot Management</Text>
+              <Text className="text-blue-100 text-[12px] mt-0.5">Availability Control</Text>
+            </View>
+          </View>
+          <View className="flex-row items-center gap-2">
+            <TouchableOpacity onPress={() => router.push('/(vendor)/notifications' as any)} className="w-10 h-10 items-center justify-center rounded-full bg-white/10 relative">
+              <Bell size={20} color="#ffffff" />
+              {unreadCount > 0 && (
+                <View className="absolute top-2 right-2.5 w-2 h-2 bg-red-500 rounded-full border border-blue-600" />
+              )}
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => router.push('/(vendor)/profile')} className="w-10 h-10 rounded-full border border-white/20 overflow-hidden">
                {user?.avatar ? (
                  <Image source={{ uri: user.avatar }} className="w-full h-full" />
                ) : (
-                 <User size={16} color="#ffffff" />
+                 <View className="w-full h-full bg-white/10 items-center justify-center"><User size={20} color="#ffffff" /></View>
                )}
-            </View>
-          </TouchableOpacity>
+            </TouchableOpacity>
+            <TouchableOpacity 
+              onPress={openAddModal}
+              className="w-10 h-10 bg-white/10 rounded-full items-center justify-center border border-white/20"
+            >
+              <Plus size={20} color="white" />
+            </TouchableOpacity>
+          </View>
         </View>
-      </View>
 
       <ScrollView 
-        className="flex-1 bg-slate-50"
+        className="flex-1"
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#ffffff" />}
       >
-        
-        
+        <View className="px-6 pb-20 pt-4">
 
-        <View className="px-6 pb-20 pt-6">
           {slots.length === 0 ? (
             <View className="items-center py-20 bg-white rounded-[40px] border border-dashed border-slate-200">
               <Calendar size={48} color="#cbd5e1" className="mb-4 opacity-50" />
               <Text className="text-slate-900 font-bold text-base mb-1">No Slots Configured</Text>
               <Text className="text-[10px] font-bold text-slate-400 uppercase tracking-widest text-center px-6">
-                Click the + icon to initialize your first booking window
+                Click the button above to initialize your first booking window
               </Text>
             </View>
           ) : (
@@ -194,7 +205,7 @@ export default function VendorSlots() {
               const isFull = slot.currentBookings >= slot.maxBookings;
 
               return (
-                <View key={slot._id} className="bg-white border border-slate-100 rounded-[32px] p-6 shadow-sm mb-4">
+                <View key={slot._id} className="bg-white border border-slate-100 rounded-[24px] p-5 shadow-sm mb-4">
                   <View className="flex-row items-start justify-between mb-5">
                     <View className="flex-row items-center gap-4">
                       <View className="w-12 h-12 bg-blue-50 rounded-[20px] items-center justify-center">
@@ -305,7 +316,7 @@ export default function VendorSlots() {
             <TouchableOpacity
               onPress={handleSave}
               disabled={isSubmitting}
-              className={`w-full h-16 rounded-[24px] flex-row items-center justify-center gap-3 shadow-lg ${isSubmitting ? 'bg-slate-400' : 'bg-slate-900 shadow-slate-200'}`}
+              className={`w-full h-16 rounded-[24px] flex-row items-center justify-center gap-3 shadow-lg ${isSubmitting ? 'bg-slate-400' : 'bg-blue-600 shadow-blue-200'}`}
             >
               {isSubmitting ? (
                 <ActivityIndicator color="white" />
@@ -321,6 +332,7 @@ export default function VendorSlots() {
           </View>
         </View>
       </Modal>
-    </SafeAreaView>
+      </SafeAreaView>
+    </View>
   );
 }

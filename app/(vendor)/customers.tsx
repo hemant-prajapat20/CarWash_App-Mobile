@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import { 
   Users, Search, MoreVertical, Star, User, 
-  Phone, Mail, History, X, Trash2, Menu
+  Phone, Mail, History, X, Trash2, Menu, Bell
 } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import api from '../../services/api';
@@ -16,6 +16,7 @@ import { HeaderNotificationIcon } from '../../components/HeaderNotificationIcon'
 
 export default function VendorCustomers() {
   const { user } = useSelector((state: any) => state.auth);
+  const { unreadCount } = useSelector((state: any) => state.notifications || { unreadCount: 0 });
   const router = useRouter();
   const navigation = useNavigation();
   const [customers, setCustomers] = useState<any[]>([]);
@@ -89,71 +90,65 @@ export default function VendorCustomers() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-blue-600" edges={['top']}>
-      {/* Top Navbar Matching Web */}
-      <View className="bg-blue-600 pt-2 pb-3 px-4 flex-row justify-between items-center z-10 shadow-sm shadow-blue-900/20">
-        <View className="flex-row items-center gap-3">
-          <TouchableOpacity 
-            onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
-            className="w-10 h-10 items-center justify-center rounded-xl bg-white/10"
-          >
-            <Menu size={20} color="#ffffff" />
-          </TouchableOpacity>
-          <View>
-            <Text className="text-lg font-black text-white tracking-tighter">Client Base</Text>
-            <Text className="text-[8px] font-bold text-blue-200 uppercase tracking-widest mt-0.5">Customer Management</Text>
-          </View>
-        </View>
+    <View className="flex-1 bg-[#F8FAFC]">
+      {/* Blue Header Background */}
+      <View className="absolute top-0 left-0 right-0 h-[200px] bg-blue-600 rounded-b-[40px]" />
 
-        <View className="flex-row items-center gap-3">
-          <HeaderNotificationIcon role="vendor" theme="dark" />
-          <TouchableOpacity onPress={() => router.push('/(vendor)/profile')} className="flex-row items-center gap-2">
-            <View className="w-9 h-9 bg-white/10 rounded-full items-center justify-center border border-white/20 overflow-hidden">
+      <SafeAreaView className="flex-1" edges={['top']}>
+        {/* Custom Premium Header */}
+        <View className="pt-2 pb-6 px-6 flex-row justify-between items-center z-10">
+          <View className="flex-row items-center gap-4">
+            <TouchableOpacity 
+              onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
+              className="w-10 h-10 items-center justify-center rounded-full bg-white/10"
+            >
+              <Menu size={22} color="#ffffff" />
+            </TouchableOpacity>
+            <View>
+              <Text className="text-[22px] font-bold text-white tracking-tighter leading-tight">Client Directory</Text>
+              <Text className="text-blue-100 text-[12px] mt-0.5">Customer Management</Text>
+            </View>
+          </View>
+          <View className="flex-row items-center gap-2">
+            <TouchableOpacity onPress={() => router.push('/(vendor)/notifications' as any)} className="w-10 h-10 items-center justify-center rounded-full bg-white/10 relative mr-1">
+              <Bell size={20} color="#ffffff" />
+              {unreadCount > 0 && (
+                <View className="absolute top-2 right-2.5 w-2 h-2 bg-red-500 rounded-full border border-blue-600" />
+              )}
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => router.push('/(vendor)/profile')} className="w-10 h-10 bg-white/10 rounded-full items-center justify-center border border-white/20 overflow-hidden">
                {user?.avatar ? (
                  <Image source={{ uri: user.avatar }} className="w-full h-full" />
                ) : (
                  <User size={16} color="#ffffff" />
                )}
-            </View>
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      <ScrollView 
-        className="flex-1 bg-slate-50" 
-        showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-      >
-        <View className="pt-4 pb-6 px-6 bg-white shadow-sm shadow-slate-100 flex-row justify-between items-center">
-          <View className="flex-row items-center gap-4">
-            <TouchableOpacity 
-              onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
-              className="w-10 h-10 bg-slate-50 items-center justify-center rounded-xl"
-            >
-              <Menu size={22} color="#0f172a" />
             </TouchableOpacity>
-            <View>
-              <Text className="text-xl font-black text-slate-900 tracking-tighter">Client Directory</Text>
-              <Text className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Client Management</Text>
-            </View>
           </View>
-          <HeaderNotificationIcon role="vendor" />
         </View>
 
-        <View className="px-6 pt-6">
-          <View className="flex-row items-center bg-white border border-slate-200 rounded-2xl px-4 h-12 mb-6 shadow-sm">
-            <Search size={16} color="#94a3b8" />
+        {/* Search Bar - Floating */}
+        <View className="px-6 -mt-3 mb-2 z-20">
+          <View className="flex-row items-center bg-white rounded-2xl h-14 px-4 shadow-sm border border-slate-100">
+            <Search size={18} color="#94a3b8" />
             <TextInput 
               placeholder="Search clients..." 
               value={searchQuery}
               onChangeText={setSearchQuery}
-              className="flex-1 ml-3 text-xs font-semibold text-slate-900"
+              className="flex-1 ml-3 text-sm font-semibold text-slate-900 h-full"
               placeholderTextColor="#94a3b8"
             />
           </View>
+        </View>
+
+        <ScrollView 
+          className="flex-1" 
+          showsVerticalScrollIndicator={false}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#ffffff" />}
+        >
+          <View className="px-6 pt-4 pb-10">
 
           {filteredCustomers.length === 0 ? (
-            <View className="items-center py-20 bg-white rounded-[32px] border border-dashed border-slate-200">
+            <View className="items-center py-20 bg-white rounded-[32px] border border-dashed border-slate-200 shadow-sm">
               <Users size={48} color="#cbd5e1" className="mb-4" />
               <Text className="text-slate-900 font-bold text-base mb-1">No customers found</Text>
               <Text className="text-[10px] font-bold text-slate-400 uppercase tracking-widest text-center px-6">
@@ -161,13 +156,13 @@ export default function VendorCustomers() {
               </Text>
             </View>
           ) : (
-            <View className="flex-row flex-wrap justify-between pb-10">
+            <View className="flex-row flex-wrap justify-between">
               {filteredCustomers.map((cust) => (
                 <TouchableOpacity 
                   key={cust._id} 
                   onPress={() => setSelectedCustomer(cust)}
                   activeOpacity={0.7}
-                  className="w-[48%] bg-white border border-slate-100 rounded-[20px] p-4 shadow-sm mb-4"
+                  className="w-[48%] bg-white border border-slate-100 rounded-[24px] p-5 shadow-sm mb-4"
                 >
                   <View className="flex-row items-start justify-between mb-3">
                     <View className="w-10 h-10 bg-blue-50 rounded-xl items-center justify-center overflow-hidden border border-slate-50">
@@ -277,13 +272,14 @@ export default function VendorCustomers() {
 
             <TouchableOpacity 
               onPress={() => setSelectedCustomer(null)}
-              className="w-full mt-10 py-4 bg-slate-900 rounded-2xl items-center shadow-lg"
+              className="w-full mt-10 py-4 bg-blue-600 rounded-2xl items-center shadow-lg"
             >
               <Text className="text-white font-bold text-sm uppercase tracking-widest">Close Profile</Text>
             </TouchableOpacity>
           </View>
         </View>
       </Modal>
-    </SafeAreaView>
+      </SafeAreaView>
+    </View>
   );
 }

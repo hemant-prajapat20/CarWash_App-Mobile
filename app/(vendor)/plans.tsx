@@ -1,14 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { 
   View, Text, ScrollView, TouchableOpacity, 
-  ActivityIndicator, RefreshControl, Modal, TextInput, Alert 
+  ActivityIndicator, RefreshControl, Modal, TextInput, Alert, Image
 } from 'react-native';
-import { CreditCard, Plus, Edit2, Power, X, Save, Menu, CheckCircle2, ChevronRight } from 'lucide-react-native';
+import { Plus, Trash2, Edit2, Shield, Calendar, CreditCard, Star, Clock, X, Save, Menu, CheckCircle2, User, Bell, Power } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import api from '../../services/api';
-import { useNavigation } from 'expo-router';
+import { useNavigation, useRouter } from 'expo-router';
 import { DrawerActions } from '@react-navigation/native';
 import { HeaderNotificationIcon } from '../../components/HeaderNotificationIcon';
+import { useSelector } from 'react-redux';
 
 interface ServicePlan {
   _id: string;
@@ -26,7 +27,10 @@ interface ServicePlan {
 }
 
 export default function VendorPlans() {
+  const { user } = useSelector((state: any) => state.auth);
+  const { unreadCount } = useSelector((state: any) => state.notifications || { unreadCount: 0 });
   const navigation = useNavigation();
+  const router = useRouter();
   const [plans, setPlans] = useState<ServicePlan[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -166,8 +170,8 @@ export default function VendorPlans() {
       description: plan.description,
       price: plan.price.toString(),
       servicesIncluded: plan.servicesIncluded.toString(),
-      tenureValue: plan.tenure.value.toString(),
-      tenureUnit: plan.tenure.unit,
+      tenureValue: (plan.tenure?.value || 30).toString(),
+      tenureUnit: plan.tenure?.unit || 'Days',
       supportedVehicles: plan.supportedVehicles || [],
       featuresText: (plan.features || []).join('\n')
     });
@@ -184,35 +188,52 @@ export default function VendorPlans() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-blue-600" edges={['top']}>
-      <View className="pt-3 pb-4 px-6 bg-blue-600 shadow-sm shadow-blue-900/20 flex-row justify-between items-center z-10">
-        <View className="flex-row items-center gap-4">
-          <TouchableOpacity 
-            onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
-            className="w-10 h-10 bg-white/10 items-center justify-center rounded-xl"
-          >
-            <Menu size={22} color="#ffffff" />
-          </TouchableOpacity>
-          <View>
-            <Text className="text-xl font-black text-white tracking-tighter">Prepaid Plans</Text>
-            <Text className="text-blue-200 text-[9px] font-bold uppercase tracking-widest">Subscription Suite</Text>
+    <View className="flex-1 bg-[#F8FAFC]">
+      {/* Blue Header Background */}
+      <View className="absolute top-0 left-0 right-0 h-[200px] bg-blue-600 rounded-b-[40px]" />
+
+      <SafeAreaView className="flex-1" edges={['top']}>
+        {/* Custom Premium Header */}
+        <View className="pt-2 pb-6 px-6 flex-row justify-between items-center z-10">
+          <View className="flex-row items-center gap-4">
+            <TouchableOpacity 
+              onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
+              className="w-10 h-10 items-center justify-center rounded-full bg-white/10"
+            >
+              <Menu size={22} color="#ffffff" />
+            </TouchableOpacity>
+            <View>
+              <Text className="text-[22px] font-bold text-white tracking-tighter leading-tight">Prepaid Plans</Text>
+              <Text className="text-blue-100 text-[12px] mt-0.5">Subscription Suite</Text>
+            </View>
+          </View>
+          <View className="flex-row items-center gap-2">
+            <TouchableOpacity onPress={() => router.push('/(vendor)/notifications' as any)} className="w-10 h-10 items-center justify-center rounded-full bg-white/10 relative">
+              <Bell size={20} color="#ffffff" />
+              {unreadCount > 0 && (
+                <View className="absolute top-2 right-2.5 w-2 h-2 bg-red-500 rounded-full border border-blue-600" />
+              )}
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => router.push('/(vendor)/profile')} className="w-10 h-10 rounded-full border border-white/20 overflow-hidden">
+               {user?.avatar ? (
+                 <Image source={{ uri: user.avatar }} className="w-full h-full" />
+               ) : (
+                 <View className="w-full h-full bg-white/10 items-center justify-center"><User size={20} color="#ffffff" /></View>
+               )}
+            </TouchableOpacity>
+            <TouchableOpacity 
+              onPress={openAddModal}
+              className="w-10 h-10 bg-white/10 rounded-full items-center justify-center border border-white/20"
+            >
+              <Plus size={20} color="white" />
+            </TouchableOpacity>
           </View>
         </View>
-        <View className="flex-row items-center gap-2">
-          <TouchableOpacity 
-            onPress={openAddModal}
-            className="w-10 h-10 bg-white/10 rounded-xl items-center justify-center shadow-lg shadow-blue-900/20"
-          >
-            <Plus size={20} color="white" />
-          </TouchableOpacity>
-          <HeaderNotificationIcon role="vendor" theme="dark" />
-        </View>
-      </View>
 
       <ScrollView 
-        className="flex-1 bg-slate-50"
+        className="flex-1"
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#ffffff" />}
       >
 
         <View className="px-6 pb-20 pt-6">
@@ -228,7 +249,7 @@ export default function VendorPlans() {
             plans.map((plan) => (
               <View 
                 key={plan._id} 
-                className={`bg-white border border-slate-100 rounded-[32px] p-6 shadow-sm mb-4 relative overflow-hidden ${
+                className={`bg-white border border-slate-100 rounded-[24px] p-5 shadow-sm mb-4 relative overflow-hidden ${
                   !plan.isActive ? 'opacity-60' : ''
                 }`}
               >
@@ -237,15 +258,17 @@ export default function VendorPlans() {
                 <View className="flex-row items-start justify-between mb-4">
                   <View>
                     <View className="flex-row items-center gap-2 mb-1">
-                      <Text className="text-base font-black text-slate-900 leading-tight">{plan.title}</Text>
-                      <View className={`px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-wider ${
-                        plan.isActive ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-400'
+                      <Text className="text-[16px] font-bold text-slate-900 leading-tight">{plan.title}</Text>
+                      <View className={`px-2 py-0.5 rounded ${
+                        plan.isActive ? 'bg-emerald-50' : 'bg-slate-100'
                       }`}>
-                        {plan.isActive ? 'Active' : 'Inactive'}
+                        <Text className={`text-[9px] font-bold uppercase tracking-wider ${plan.isActive ? 'text-emerald-600' : 'text-slate-400'}`}>
+                          {plan.isActive ? 'Active' : 'Inactive'}
+                        </Text>
                       </View>
                     </View>
-                    <Text className="text-[10px] font-black text-blue-600 uppercase tracking-widest">
-                      {plan.tenure.value} {plan.tenure.unit} Duration
+                    <Text className="text-[11px] font-bold text-blue-600 uppercase tracking-widest">
+                      {plan.tenure?.value || 0} {plan.tenure?.unit || 'Days'} Duration
                     </Text>
                   </View>
 
@@ -297,7 +320,7 @@ export default function VendorPlans() {
                 <View className="flex-row items-center justify-between pt-4 border-t border-slate-50">
                   <View>
                     <Text className="text-[8px] font-black text-slate-400 uppercase tracking-widest block mb-0.5">Package Price</Text>
-                    <Text className="text-xl font-black text-slate-900">₹{plan.price}</Text>
+                    <Text className="text-xl font-black text-slate-900">₹{(plan.price || 0).toLocaleString('en-IN')}</Text>
                   </View>
                   <Text className="text-[10px] font-bold text-slate-400 uppercase">one-time payment</Text>
                 </View>
@@ -434,7 +457,7 @@ export default function VendorPlans() {
             <TouchableOpacity
               onPress={handleSavePlan}
               disabled={isSubmitting}
-              className={`w-full h-16 rounded-[24px] flex-row items-center justify-center gap-3 shadow-lg ${isSubmitting ? 'bg-slate-400' : 'bg-slate-900 shadow-slate-200'}`}
+              className={`w-full h-16 rounded-[24px] flex-row items-center justify-center gap-3 shadow-lg ${isSubmitting ? 'bg-slate-400' : 'bg-blue-600 shadow-blue-200'}`}
             >
               {isSubmitting ? (
                 <ActivityIndicator color="white" />
@@ -450,6 +473,7 @@ export default function VendorPlans() {
           </View>
         </View>
       </Modal>
-    </SafeAreaView>
+      </SafeAreaView>
+    </View>
   );
 }

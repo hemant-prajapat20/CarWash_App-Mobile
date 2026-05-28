@@ -3,7 +3,7 @@ import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, RefreshCon
 import { 
   BarChart3, TrendingUp, Download, PieChart, Activity, 
   Menu, Users, Scale, DollarSign, CheckCircle2, Crown, ShoppingBag, 
-  ChevronRight, Award, Clock, Calendar, CheckSquare, User
+  ChevronRight, Award, Clock, Calendar, CheckSquare, User, Bell
 } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useNavigation } from 'expo-router';
@@ -16,6 +16,7 @@ type TabType = 'all' | 'revenue' | 'gst' | 'packages' | 'customers' | 'subscript
 
 export default function VendorReports() {
   const { user } = useSelector((state: any) => state.auth);
+  const { unreadCount } = useSelector((state: any) => state.notifications || { unreadCount: 0 });
   const router = useRouter();
   const navigation = useNavigation();
   const [data, setData] = useState<any>(null);
@@ -64,7 +65,7 @@ export default function VendorReports() {
       <SafeAreaView className="flex-1 bg-white items-center justify-center px-8">
         <Text className="text-lg font-black text-slate-900 tracking-tighter mb-2">Reports Unavailable</Text>
         <Text className="text-xs font-semibold text-slate-400 text-center mb-6">Failed to retrieve sales reports. Please check your network connection.</Text>
-        <TouchableOpacity onPress={loadData} className="bg-slate-900 px-6 py-3 rounded-xl">
+        <TouchableOpacity onPress={loadData} className="bg-blue-600 px-6 py-3 rounded-xl">
           <Text className="text-white text-xs font-black uppercase tracking-widest">Retry</Text>
         </TouchableOpacity>
       </SafeAreaView>
@@ -87,49 +88,54 @@ export default function VendorReports() {
     : 1000;
 
   return (
-    <SafeAreaView className="flex-1 bg-blue-600" edges={['top']}>
-      {/* Top Navbar Matching Web */}
-      <View className="bg-blue-600 pt-2 pb-3 px-4 flex-row justify-between items-center z-10 shadow-sm shadow-blue-900/20">
-        <View className="flex-row items-center gap-3">
-          <TouchableOpacity 
-            onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
-            className="w-10 h-10 items-center justify-center rounded-xl bg-white/10"
-          >
-            <Menu size={20} color="#ffffff" />
-          </TouchableOpacity>
-          <View>
-            <Text className="text-lg font-black text-white tracking-tighter">Analytics</Text>
-            <Text className="text-[8px] font-bold text-blue-200 uppercase tracking-widest mt-0.5">Performance Reports</Text>
-          </View>
-        </View>
+    <View className="flex-1 bg-[#F8FAFC]">
+      {/* Blue Header Background */}
+      <View className="absolute top-0 left-0 right-0 h-[200px] bg-blue-600 rounded-b-[40px]" />
 
-        <View className="flex-row items-center gap-3">
-          <HeaderNotificationIcon role="vendor" theme="dark" />
-          <TouchableOpacity onPress={() => router.push('/(vendor)/profile')} className="flex-row items-center gap-2">
-            <View className="w-9 h-9 bg-white/10 rounded-full items-center justify-center border border-white/20 overflow-hidden">
+      <SafeAreaView className="flex-1" edges={['top']}>
+        {/* Custom Premium Header */}
+        <View className="pt-2 pb-6 px-6 flex-row justify-between items-center z-10">
+          <View className="flex-row items-center gap-4">
+            <TouchableOpacity 
+              onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
+              className="w-10 h-10 items-center justify-center rounded-full bg-white/10"
+            >
+              <Menu size={22} color="#ffffff" />
+            </TouchableOpacity>
+            <View>
+              <Text className="text-[22px] font-bold text-white tracking-tighter leading-tight">Analytics</Text>
+              <Text className="text-blue-100 text-[12px] mt-0.5">Performance Reports</Text>
+            </View>
+          </View>
+          <View className="flex-row items-center gap-2">
+            <TouchableOpacity onPress={() => router.push('/(vendor)/notifications' as any)} className="w-10 h-10 items-center justify-center rounded-full bg-white/10 relative mr-1">
+              <Bell size={20} color="#ffffff" />
+              {unreadCount > 0 && (
+                <View className="absolute top-2 right-2.5 w-2 h-2 bg-red-500 rounded-full border border-blue-600" />
+              )}
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => router.push('/(vendor)/profile')} className="w-10 h-10 bg-white/10 rounded-full items-center justify-center border border-white/20 overflow-hidden">
                {user?.avatar ? (
                  <Image source={{ uri: user.avatar }} className="w-full h-full" />
                ) : (
                  <User size={16} color="#ffffff" />
                )}
-            </View>
-          </TouchableOpacity>
+            </TouchableOpacity>
+          </View>
         </View>
-      </View>
 
       <ScrollView 
-        className="flex-1 bg-slate-50" 
+        className="flex-1" 
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#ffffff" />}
       >
-        
 
         {/* Tab Bar Selector */}
         <ScrollView 
           horizontal 
           showsHorizontalScrollIndicator={false} 
           contentContainerStyle={{ paddingHorizontal: 24, gap: 8, paddingVertical: 14 }}
-          className="bg-white border-b border-slate-100"
+          className="bg-transparent"
         >
           {[
             { id: 'all', label: 'Overview' },
@@ -142,15 +148,15 @@ export default function VendorReports() {
             <TouchableOpacity
               key={tab.id}
               onPress={() => setActiveTab(tab.id as TabType)}
-              className={`px-4 py-2.5 rounded-2xl border ${
+              className={`px-4 py-2.5 rounded-full border ${
                 activeTab === tab.id 
-                  ? 'bg-slate-900 border-slate-900 shadow-sm shadow-slate-300' 
-                  : 'bg-slate-50 border-slate-100'
+                  ? 'bg-white border-white shadow-sm' 
+                  : 'bg-white/10 border-white/20'
               }`}
             >
               <Text 
-                className={`text-[9px] font-black uppercase tracking-widest ${
-                  activeTab === tab.id ? 'text-white' : 'text-slate-500'
+                className={`text-[10px] font-bold uppercase tracking-widest ${
+                  activeTab === tab.id ? 'text-blue-600' : 'text-white'
                 }`}
               >
                 {tab.label}
@@ -174,7 +180,7 @@ export default function VendorReports() {
               { label: 'GST Liability', value: `₹${(summary.totalGst || 0).toLocaleString()}`, sub: 'Inclusive 18%', icon: Scale, color: '#ef4444', bg: 'bg-rose-50' },
               { label: 'Total Patrons', value: summary.totalCustomers || 0, sub: 'Unique customers', icon: Users, color: '#06b6d4', bg: 'bg-cyan-50' },
             ].map((kpi, i) => (
-              <View key={i} className="w-40 bg-white border border-slate-100 rounded-[28px] p-5 shadow-sm">
+              <View key={i} className="w-40 bg-white border border-slate-100 rounded-[28px] p-5 shadow-sm mr-3">
                 <View className="flex-row justify-between items-start mb-4">
                   <View className={`w-10 h-10 rounded-2xl items-center justify-center ${kpi.bg}`}>
                     <kpi.icon size={18} color={kpi.color} />
@@ -424,7 +430,7 @@ export default function VendorReports() {
                   <Text className="text-[8px] font-bold text-slate-400">On ₹{(summary.planRevenue || 0).toLocaleString()}</Text>
                 </View>
 
-                <View className="bg-slate-900 p-4 rounded-2xl flex-row justify-between items-center">
+                <View className="bg-blue-600 p-4 rounded-2xl flex-row justify-between items-center">
                   <View>
                     <Text className="text-[8px] font-black text-slate-500 uppercase tracking-widest">Accumulated GST Liability</Text>
                     <Text className="text-sm font-black text-amber-400 mt-1">₹{(summary.totalGst || 0).toLocaleString()}</Text>
@@ -643,6 +649,7 @@ export default function VendorReports() {
 
         </View>
       </ScrollView>
-    </SafeAreaView>
+      </SafeAreaView>
+    </View>
   );
 }

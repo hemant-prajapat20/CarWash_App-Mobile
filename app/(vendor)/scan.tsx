@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Alert, Modal, ScrollView , Image } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { QrCode, X, CheckCircle2, AlertTriangle, Play, Calendar, User, Car, ArrowLeft, Menu } from 'lucide-react-native';
+import { QrCode, X, CheckCircle2, AlertTriangle, Play, Calendar, User, Car, ArrowLeft, Menu, Bell } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRouter } from 'expo-router';
 import { DrawerActions } from '@react-navigation/native';
@@ -11,6 +11,7 @@ import { HeaderNotificationIcon } from '../../components/HeaderNotificationIcon'
 
 export default function ScanPlanQR() {
   const { user } = useSelector((state: any) => state.auth);
+  const { unreadCount } = useSelector((state: any) => state.notifications || { unreadCount: 0 });
   const router = useRouter();
   const navigation = useNavigation();
   const [permission, requestPermission] = useCameraPermissions();
@@ -90,25 +91,43 @@ export default function ScanPlanQR() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-blue-600" edges={['top']}>
-      {/* Custom Header */}
-      <View className="pt-3 pb-4 px-6 bg-blue-600 shadow-sm shadow-blue-900/20 flex-row justify-between items-center z-10">
-        <View className="flex-row items-center gap-4">
-          <TouchableOpacity 
-            onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
-            className="w-10 h-10 bg-white/10 items-center justify-center rounded-xl"
-          >
-            <Menu size={22} color="#ffffff" />
-          </TouchableOpacity>
-          <View>
-            <Text className="text-xl font-black text-white tracking-tighter">QR Scanner</Text>
-            <Text className="text-blue-200 text-[9px] font-bold uppercase tracking-widest">Redeem Wash Pass</Text>
+    <View className="flex-1 bg-[#F8FAFC]">
+      {/* Blue Header Background */}
+      <View className="absolute top-0 left-0 right-0 h-[200px] bg-blue-600 rounded-b-[40px]" />
+
+      <SafeAreaView className="flex-1" edges={['top']}>
+        {/* Custom Premium Header */}
+        <View className="pt-2 pb-6 px-6 flex-row justify-between items-center z-10">
+          <View className="flex-row items-center gap-4">
+            <TouchableOpacity 
+              onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
+              className="w-10 h-10 items-center justify-center rounded-full bg-white/10"
+            >
+              <Menu size={22} color="#ffffff" />
+            </TouchableOpacity>
+            <View>
+              <Text className="text-[22px] font-bold text-white tracking-tighter leading-tight">QR Scanner</Text>
+              <Text className="text-blue-100 text-[12px] mt-0.5">Redeem Wash Pass</Text>
+            </View>
+          </View>
+          <View className="flex-row items-center gap-2">
+            <TouchableOpacity onPress={() => router.push('/(vendor)/notifications' as any)} className="w-10 h-10 items-center justify-center rounded-full bg-white/10 relative">
+              <Bell size={20} color="#ffffff" />
+              {unreadCount > 0 && (
+                <View className="absolute top-2 right-2.5 w-2 h-2 bg-red-500 rounded-full border border-blue-600" />
+              )}
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => router.push('/(vendor)/profile')} className="w-10 h-10 rounded-full border border-white/20 overflow-hidden">
+               {user?.avatar ? (
+                 <Image source={{ uri: user.avatar }} className="w-full h-full" />
+               ) : (
+                 <View className="w-full h-full bg-white/10 items-center justify-center"><User size={20} color="#ffffff" /></View>
+               )}
+            </TouchableOpacity>
           </View>
         </View>
-        <HeaderNotificationIcon role="vendor" theme="dark" />
-      </View>
 
-      <View className="flex-1 justify-center items-center relative bg-black">
+      <View className="flex-1 justify-center items-center relative bg-black rounded-[40px] overflow-hidden mx-4 mb-4 mt-2">
         {/* Scanner View */}
         {!scanned && (
           <CameraView
@@ -272,7 +291,7 @@ export default function ScanPlanQR() {
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => router.push('/(vendor)/profile')}
-                className="flex-1 h-12 bg-slate-900 rounded-[24px] items-center justify-center shadow-lg"
+                className="flex-1 h-12 bg-blue-600 rounded-[24px] items-center justify-center shadow-lg"
               >
                 <Text className="text-white font-black text-xs uppercase tracking-widest">Vendor Profile</Text>
               </TouchableOpacity>
@@ -280,7 +299,8 @@ export default function ScanPlanQR() {
           </View>
         </View>
       </Modal>
-    </SafeAreaView>
+      </SafeAreaView>
+    </View>
   );
 }
 

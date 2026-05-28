@@ -1,20 +1,24 @@
 import React, { useEffect, useState } from 'react';
 import { 
   View, Text, ScrollView, TouchableOpacity, 
-  ActivityIndicator, RefreshControl, Alert, Modal
+  ActivityIndicator, RefreshControl, Alert, Modal, Image
 } from 'react-native';
 import { 
   Calendar, CheckCircle2, XCircle, PlayCircle, 
-  Clock, Menu, MapPin, Home, X, AlertCircle
+  Clock, Menu, MapPin, Home, X, AlertCircle, Bell, User
 } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import api from '../../services/api';
-import { useNavigation } from 'expo-router';
+import { useNavigation, useRouter } from 'expo-router';
 import { DrawerActions } from '@react-navigation/native';
 import { HeaderNotificationIcon } from '../../components/HeaderNotificationIcon';
+import { useSelector } from 'react-redux';
 
 export default function VendorBookings() {
+  const { user } = useSelector((state: any) => state.auth);
+  const { unreadCount } = useSelector((state: any) => state.notifications || { unreadCount: 0 });
   const navigation = useNavigation();
+  const router = useRouter();
   const [bookings, setBookings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -142,28 +146,48 @@ export default function VendorBookings() {
   });
 
   return (
-    <SafeAreaView className="flex-1 bg-blue-600" edges={['top']}>
-      <View className="pt-3 pb-4 px-6 bg-blue-600 shadow-sm shadow-blue-900/20 flex-row justify-between items-center z-10">
-        <View className="flex-row items-center gap-4">
-          <TouchableOpacity 
-            onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
-            className="w-10 h-10 bg-white/10 items-center justify-center rounded-xl"
-          >
-            <Menu size={22} color="#ffffff" />
-          </TouchableOpacity>
-          <View>
-            <Text className="text-xl font-black text-white tracking-tighter">Booking Queue</Text>
-            <Text className="text-blue-200 text-[9px] font-bold uppercase tracking-widest mt-0.5">Manage live service requests</Text>
+    <View className="flex-1 bg-[#F8FAFC]">
+      {/* Blue Header Background */}
+      <View className="absolute top-0 left-0 right-0 h-[200px] bg-blue-600 rounded-b-[40px]" />
+
+      <SafeAreaView className="flex-1" edges={['top']}>
+        {/* Custom Premium Header */}
+        <View className="pt-2 pb-6 px-6 flex-row justify-between items-center z-10">
+          <View className="flex-row items-center gap-4">
+            <TouchableOpacity 
+              onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
+              className="w-10 h-10 items-center justify-center rounded-full bg-white/10"
+            >
+              <Menu size={22} color="#ffffff" />
+            </TouchableOpacity>
+            <View>
+              <Text className="text-[22px] font-bold text-white tracking-tighter leading-tight">Booking Queue</Text>
+              <Text className="text-blue-100 text-[12px] mt-0.5">Manage live service requests</Text>
+            </View>
+          </View>
+          <View className="flex-row items-center gap-2">
+            <TouchableOpacity onPress={() => router.push('/(vendor)/notifications' as any)} className="w-10 h-10 items-center justify-center rounded-full bg-white/10 relative">
+              <Bell size={20} color="#ffffff" />
+              {unreadCount > 0 && (
+                <View className="absolute top-2 right-2.5 w-2 h-2 bg-red-500 rounded-full border border-blue-600" />
+              )}
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => router.push('/(vendor)/profile')} className="w-10 h-10 rounded-full border border-white/20 overflow-hidden">
+               {user?.avatar ? (
+                 <Image source={{ uri: user.avatar }} className="w-full h-full" />
+               ) : (
+                 <View className="w-full h-full bg-white/10 items-center justify-center"><User size={20} color="#ffffff" /></View>
+               )}
+            </TouchableOpacity>
           </View>
         </View>
-        <HeaderNotificationIcon role="vendor" theme="dark" />
-      </View>
 
-      <ScrollView 
-        className="flex-1 bg-slate-50"
-        showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-      >
+        <ScrollView 
+          className="flex-1"
+          showsVerticalScrollIndicator={false}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#ffffff" />}
+          contentContainerStyle={{ paddingBottom: 40 }}
+        >
 
         <View className="px-6 py-6 pb-20">
           
@@ -243,12 +267,12 @@ export default function VendorBookings() {
                   key={booking._id} 
                   activeOpacity={0.9}
                   onPress={() => setSelectedBooking(booking)}
-                  className={`bg-white border ${isPlan ? 'border-amber-200 bg-amber-50/10' : 'border-slate-100'} rounded-[32px] p-6 shadow-sm mb-4`}
+                  className={`bg-white border ${isPlan ? 'border-amber-200 bg-amber-50/10' : 'border-slate-100'} rounded-[24px] p-5 shadow-sm mb-4`}
                 >
                   <View className="flex-row items-start justify-between mb-5">
                     <View className="flex-1 pr-4">
                       <View className="flex-row items-center gap-2 mb-1 flex-wrap">
-                        <Text className="text-[15px] font-black text-slate-900 leading-tight" numberOfLines={1}>{booking.customer?.fullName}</Text>
+                        <Text className="text-[15px] font-bold text-slate-900 leading-tight" numberOfLines={1}>{booking.customer?.fullName}</Text>
                         {isPlan ? (
                           <View className="bg-amber-100 px-1.5 py-0.5 rounded flex-row items-center gap-1">
                             <Text className="text-[8px] font-black uppercase tracking-widest text-amber-800">👑 Plan</Text>
@@ -530,6 +554,7 @@ export default function VendorBookings() {
         </View>
       </Modal>
 
-    </SafeAreaView>
+      </SafeAreaView>
+    </View>
   );
 }

@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Alert, TextInput, Switch, Image, Modal } from 'react-native';
-import { MapPin, Edit2, Globe, Mail, Phone, ShieldCheck, Menu, Calendar, Clock, Plus, Trash2, X, Save, Upload, Image as ImageIcon, Camera } from 'lucide-react-native';
+import { MapPin, Edit2, Globe, Mail, Phone, ShieldCheck, Menu, Bell, Calendar, Clock, Plus, Trash2, X, Save, Upload, Image as ImageIcon, Camera } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import api from '../../services/api';
-import { useNavigation } from 'expo-router';
+import { useNavigation, useRouter } from 'expo-router';
 import { DrawerActions } from '@react-navigation/native';
 import { HeaderNotificationIcon } from '../../components/HeaderNotificationIcon';
 import * as ImagePicker from 'expo-image-picker';
+import { useSelector } from 'react-redux';
 
 interface GalleryImage {
   url: string;
@@ -15,6 +16,8 @@ interface GalleryImage {
 
 export default function VendorProfile() {
   const navigation = useNavigation();
+  const router = useRouter();
+  const { unreadCount } = useSelector((state: any) => state.notifications || { unreadCount: 0 });
   const [profile, setProfile] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -243,35 +246,44 @@ export default function VendorProfile() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-blue-600" edges={['top']}>
-      {/* ══════ Header ══════ */}
-      <View className="pt-3 pb-4 px-6 bg-blue-600 shadow-sm shadow-blue-900/20 flex-row justify-between items-center z-10">
-        <View className="flex-row items-center gap-4">
-          <TouchableOpacity
-            onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
-            className="w-10 h-10 bg-white/10 items-center justify-center rounded-xl"
-          >
-            <Menu size={22} color="#ffffff" />
-          </TouchableOpacity>
-          <View>
-            <Text className="text-xl font-black text-white tracking-tighter">Business Profile</Text>
-            <Text className="text-[10px] font-bold text-blue-200 uppercase tracking-widest">Account & company settings</Text>
+    <View className="flex-1 bg-[#F8FAFC]">
+      {/* Blue Header Background */}
+      <View className="absolute top-0 left-0 right-0 h-[200px] bg-blue-600 rounded-b-[40px]" />
+
+      <SafeAreaView className="flex-1" edges={['top']}>
+        {/* Custom Premium Header */}
+        <View className="pt-2 pb-6 px-6 flex-row justify-between items-center z-10">
+          <View className="flex-row items-center gap-4">
+            <TouchableOpacity 
+              onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
+              className="w-10 h-10 items-center justify-center rounded-full bg-white/10"
+            >
+              <Menu size={22} color="#ffffff" />
+            </TouchableOpacity>
+            <View>
+              <Text className="text-[22px] font-bold text-white tracking-tighter leading-tight">Business Profile</Text>
+              <Text className="text-blue-100 text-[12px] mt-0.5">Account & company settings</Text>
+            </View>
+          </View>
+          <View className="flex-row items-center gap-3">
+            {saving && <ActivityIndicator size="small" color="#ffffff" />}
+            <TouchableOpacity onPress={() => router.push('/(vendor)/notifications' as any)} className="w-10 h-10 items-center justify-center rounded-full bg-white/10 relative">
+              <Bell size={20} color="#ffffff" />
+              {unreadCount > 0 && (
+                <View className="absolute top-2 right-2.5 w-2 h-2 bg-red-500 rounded-full border border-blue-600" />
+              )}
+            </TouchableOpacity>
           </View>
         </View>
-        <View className="flex-row items-center gap-3">
-          {saving && <ActivityIndicator size="small" color="#ffffff" />}
-          <HeaderNotificationIcon role="vendor" theme="dark" />
-        </View>
-      </View>
 
-      <ScrollView className="flex-1 bg-slate-50" showsVerticalScrollIndicator={false}>
+      <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
 
-        <View className="px-6 pb-20">
+        <View className="px-6 pb-20 pt-4">
 
           {/* ══════════════════════════════════════════════════════════
               SECTION 1: Profile Identity Card (same as web)
               ══════════════════════════════════════════════════════════ */}
-          <View className="bg-white border border-slate-100 rounded-[32px] p-8 shadow-sm items-center mb-4 mt-6">
+          <View className="bg-white border border-slate-100 rounded-[24px] p-5 shadow-sm items-center mb-4 mt-2">
             <View className="relative mb-3">
               <TouchableOpacity 
                 onPress={handleAvatarUpload}
@@ -462,7 +474,7 @@ export default function VendorProfile() {
                   <TouchableOpacity
                     onPress={handleAvailabilityUpdate}
                     disabled={availabilityUpdating}
-                    className="bg-slate-900 px-4 py-2.5 rounded-lg flex-row items-center gap-2"
+                    className="bg-blue-600 px-4 py-2.5 rounded-lg flex-row items-center gap-2"
                   >
                     {availabilityUpdating && <ActivityIndicator size="small" color="white" />}
                     <Text className="text-white text-[10px] font-bold uppercase tracking-widest">Update Availability</Text>
@@ -573,6 +585,7 @@ export default function VendorProfile() {
           </SafeAreaView>
         </View>
       </Modal>
-    </SafeAreaView>
+      </SafeAreaView>
+    </View>
   );
 }

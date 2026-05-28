@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, FlatList, TextInput, TouchableOpacity, Image, ActivityIndicator, RefreshControl } from 'react-native';
-import { Search, MapPin, Star, ChevronRight, Waves, Menu, Clock, Ticket, User } from 'lucide-react-native';
+import { View, Text, FlatList, TextInput, TouchableOpacity, Image, ActivityIndicator, RefreshControl, Dimensions } from 'react-native';
+import { Search, MapPin, Star, ChevronRight, Waves, Clock, Ticket, User, ShieldCheck } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import api from '../../services/api';
 import { useRouter } from 'expo-router';
-import { DrawerActions, useNavigation } from '@react-navigation/native';
 import { HeaderNotificationIcon } from '../../components/HeaderNotificationIcon';
 import { useSelector } from 'react-redux';
+
+const { width } = Dimensions.get('window');
 
 export default function VendorSearch() {
   const { user } = useSelector((state: any) => state.auth);
@@ -15,7 +16,6 @@ export default function VendorSearch() {
   const [refreshing, setRefreshing] = useState(false);
   const [search, setSearch] = useState('');
   const router = useRouter();
-  const navigation = useNavigation();
 
   const fetchVendors = async () => {
     try {
@@ -47,96 +47,90 @@ export default function VendorSearch() {
   );
 
   const renderVendor = ({ item }: { item: any }) => (
-    <View className="bg-white mx-5 mb-5 rounded-3xl border border-slate-100 overflow-hidden shadow-sm shadow-slate-200/50">
-      <View className="p-6">
-        {/* Header: Avatar & Info */}
-        <View className="flex-row items-start gap-4 mb-6">
-          <View className="w-14 h-14 bg-[#f8fafc] rounded-2xl flex items-center justify-center shrink-0">
-            {item.avatar ? (
-              <Image source={{ uri: item.avatar }} className="w-full h-full rounded-2xl object-cover" />
-            ) : (
-              <Waves size={24} color="#2563eb" />
-            )}
+    <View className="bg-white mx-5 mb-6 rounded-[32px] border border-slate-100 overflow-hidden shadow-sm shadow-slate-200">
+      {/* Premium Cover Image placeholder (using gradient/color if no banner) */}
+      <View className="h-24 bg-slate-900 w-full relative">
+        <View className="absolute inset-0 opacity-20 bg-blue-500" />
+        <View className="absolute top-4 right-4 bg-white/20 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/20 flex-row items-center gap-1.5">
+          <Star size={12} color="#fbbf24" fill="#fbbf24" />
+          <Text className="text-xs font-black text-white">4.8</Text>
+        </View>
+      </View>
+
+      <View className="px-6 pb-6 pt-0 relative">
+        {/* Floating Avatar */}
+        <View className="flex-row justify-between items-end mb-4 -mt-8">
+          <View className="w-16 h-16 bg-white rounded-[20px] p-1 shadow-sm">
+            <View className="w-full h-full bg-slate-100 rounded-[16px] items-center justify-center overflow-hidden">
+              {item.avatar ? (
+                <Image source={{ uri: item.avatar }} className="w-full h-full object-cover" />
+              ) : (
+                <Waves size={24} color="#3b82f6" />
+              )}
+            </View>
           </View>
-          <View className="flex-1 min-w-0 pt-0.5">
-            <View className="flex-row justify-between items-start mb-0.5">
-              <Text className="text-[17px] font-black text-slate-900 tracking-tight pr-2 flex-1" numberOfLines={1}>
-                {item.companyName}
-              </Text>
-              <View className="bg-amber-50 px-2 py-1 rounded-lg flex-row items-center gap-1">
-                <Star size={10} color="#f59e0b" fill="#f59e0b" />
-                <Text className="text-[11px] font-black text-amber-700">4.8</Text>
-              </View>
-            </View>
-            <Text className="text-[13px] text-slate-500 mb-1 font-medium">{item.fullName}</Text>
-            <View className="flex-row items-center gap-1.5">
-              <MapPin size={12} color="#94a3b8" />
-              <Text className="text-[11px] font-medium text-slate-400 truncate" numberOfLines={1}>
-                {item.businessLocation}
-              </Text>
-            </View>
+          <View className="bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-100 flex-row items-center gap-1.5">
+            <ShieldCheck size={14} color="#10b981" />
+            <Text className="text-[10px] font-black text-emerald-600 uppercase tracking-widest">Verified</Text>
+          </View>
+        </View>
+
+        {/* Info */}
+        <View className="mb-5">
+          <Text className="text-xl font-black text-slate-900 tracking-tight mb-1" numberOfLines={1}>
+            {item.companyName}
+          </Text>
+          <View className="flex-row items-center gap-1.5">
+            <MapPin size={14} color="#94a3b8" />
+            <Text className="text-xs font-semibold text-slate-500" numberOfLines={1}>
+              {item.businessLocation || 'Location not specified'}
+            </Text>
           </View>
         </View>
 
         {/* Metrics Grid */}
-        <View className="flex-row gap-3 mb-4">
-          <View className="flex-1 bg-slate-50 rounded-2xl p-4 border border-slate-100/50">
-            <Text className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Starting At</Text>
-            <Text className="text-base font-black text-emerald-500">₹{item.startingPrice || 399}</Text>
+        <View className="flex-row gap-3 mb-5">
+          <View className="flex-1 bg-slate-50 rounded-2xl p-4">
+            <Text className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Starting At</Text>
+            <Text className="text-base font-black text-blue-600">₹{item.startingPrice || 399}</Text>
           </View>
-          <View className="flex-1 bg-blue-50/50 rounded-2xl p-4 border border-blue-50/50">
-            <Text className="text-[10px] font-bold text-blue-400 uppercase tracking-widest mb-1.5">Availability</Text>
+          <View className="flex-1 bg-slate-50 rounded-2xl p-4">
+            <Text className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Availability</Text>
             <View className="flex-row items-center gap-1.5">
-              <Clock size={12} color="#2563eb" />
-              <Text className="text-base font-black text-blue-600">{item.availableSlotsCount || 0} Slots</Text>
+              <Clock size={14} color="#64748b" />
+              <Text className="text-base font-black text-slate-700">{item.availableSlotsCount || 0} Slots</Text>
             </View>
           </View>
         </View>
 
-        {/* Subscription Banner */}
-        <View className="bg-[#faf5ff] rounded-2xl p-3.5 border border-[#f3e8ff] flex-row items-center gap-2 mb-6">
-          <Ticket size={16} color="#9333ea" />
-          <Text className="text-xs font-bold text-[#7e22ce]">Subscription Plans Available</Text>
-        </View>
-
-        {/* Services */}
-        <View className="mb-8">
-          <Text className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">Available Services</Text>
-          <View className="flex-row flex-wrap gap-2.5">
-            {item.activeServices && item.activeServices.length > 0 ? (
-              item.activeServices.slice(0, 3).map((srv: string, idx: number) => (
-                <View key={idx} className="bg-slate-50 border border-slate-100 px-3.5 py-1.5 rounded-xl">
-                  <Text className="text-xs font-bold text-slate-600">{srv}</Text>
-                </View>
-              ))
-            ) : (
-              <View className="bg-slate-50 border border-slate-100 px-3.5 py-1.5 rounded-xl">
-                <Text className="text-xs font-bold text-slate-600">Standard Wash</Text>
+        {/* Services Badges */}
+        <View className="flex-row flex-wrap gap-2 mb-6">
+          {item.activeServices && item.activeServices.length > 0 ? (
+            item.activeServices.slice(0, 3).map((srv: string, idx: number) => (
+              <View key={idx} className="bg-blue-50/50 border border-blue-100/50 px-3 py-1.5 rounded-xl">
+                <Text className="text-xs font-bold text-blue-600">{srv}</Text>
               </View>
-            )}
-            {item.activeServices && item.activeServices.length > 3 && (
-              <View className="bg-slate-50 border border-slate-100 px-3.5 py-1.5 rounded-xl">
-                <Text className="text-xs font-bold text-slate-600">+{item.activeServices.length - 3} more</Text>
-              </View>
-            )}
-          </View>
+            ))
+          ) : (
+            <View className="bg-slate-50 border border-slate-100 px-3 py-1.5 rounded-xl">
+              <Text className="text-xs font-bold text-slate-600">Standard Wash</Text>
+            </View>
+          )}
+          {item.activeServices && item.activeServices.length > 3 && (
+            <View className="bg-slate-50 border border-slate-100 px-3 py-1.5 rounded-xl">
+              <Text className="text-xs font-bold text-slate-600">+{item.activeServices.length - 3}</Text>
+            </View>
+          )}
         </View>
 
         {/* Actions */}
         <View className="flex-row gap-3">
           <TouchableOpacity 
             onPress={() => router.push(`/(customer)/vendor/${item._id}` as any)}
-            className="flex-1 bg-slate-50 border border-slate-200 rounded-2xl py-4 items-center justify-center"
-            activeOpacity={0.7}
-          >
-            <Text className="text-xs font-black text-slate-700">View Profile</Text>
-          </TouchableOpacity>
-          <TouchableOpacity 
-            onPress={() => router.push(`/(customer)/book?vendor=${item._id}` as any)}
-            className="flex-1 bg-blue-600 rounded-2xl py-4 flex-row items-center justify-center gap-1 shadow-md shadow-blue-200"
+            className="flex-1 bg-slate-900 rounded-2xl py-4 flex-row items-center justify-center gap-2 shadow-md shadow-slate-900/20"
             activeOpacity={0.8}
           >
-            <Text className="text-xs font-black text-white">Book Now</Text>
+            <Text className="text-sm font-black text-white">Book Service</Text>
             <ChevronRight size={16} color="white" />
           </TouchableOpacity>
         </View>
@@ -145,46 +139,42 @@ export default function VendorSearch() {
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-blue-600" edges={['top']}>
-      {/* Top Navbar Matching Web */}
-      <View className="bg-blue-600 pt-2 pb-3 px-4 flex-row items-center z-10 gap-3 shadow-sm shadow-blue-900/20">
-        <TouchableOpacity 
-          onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
-          className="w-10 h-10 items-center justify-center rounded-xl bg-white/10"
-        >
-          <Menu size={20} color="#ffffff" />
-        </TouchableOpacity>
-
-        {/* Search Bar inside Navbar */}
-        <View className="flex-1 flex-row items-center bg-white/15 border border-white/20 rounded-full px-3 h-10 mx-1">
-          <Search size={16} color="#f8fafc" />
-          <TextInput 
-            placeholder="Search..."
-            placeholderTextColor="#cbd5e1"
-            className="flex-1 ml-2 text-[13px] font-semibold text-white py-0"
-            value={search}
-            onChangeText={setSearch}
-            numberOfLines={1}
-            returnKeyType="search"
-          />
-        </View>
-
-        <View className="flex-row items-center gap-3">
-          <HeaderNotificationIcon role="customer" theme="dark" />
-          <TouchableOpacity onPress={() => router.push('/(customer)/c-profile')} className="flex-row items-center gap-2">
-            <View className="w-9 h-9 bg-white/10 rounded-full items-center justify-center border border-white/20 overflow-hidden">
+    <SafeAreaView className="flex-1 bg-slate-900" edges={['top']}>
+      {/* Premium Midnight Header */}
+      <View className="bg-slate-900 pt-4 pb-8 px-6 z-10 rounded-b-[40px] shadow-xl shadow-slate-900/50">
+        <View className="flex-row items-center justify-between mb-8">
+          <View>
+            <Text className="text-white text-2xl font-black tracking-tighter mb-1">Explore</Text>
+            <Text className="text-blue-400 text-[11px] font-black uppercase tracking-widest">Premium Wash Centers</Text>
+          </View>
+          <View className="flex-row items-center gap-3">
+            <HeaderNotificationIcon role="customer" theme="dark" />
+            <TouchableOpacity onPress={() => router.push('/(customer)/c-profile')} className="w-11 h-11 bg-white/10 rounded-full border border-white/20 overflow-hidden items-center justify-center">
                {user?.avatar ? (
                  <Image source={{ uri: user.avatar }} className="w-full h-full" />
                ) : (
-                 <User size={16} color="#ffffff" />
+                 <User size={20} color="#ffffff" />
                )}
-            </View>
-          </TouchableOpacity>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* Search Bar */}
+        <View className="flex-row items-center bg-white/10 border border-white/20 rounded-2xl px-4 h-14">
+          <Search size={20} color="#94a3b8" />
+          <TextInput 
+            placeholder="Search location or service..."
+            placeholderTextColor="#64748b"
+            className="flex-1 ml-3 text-base font-semibold text-white py-0"
+            value={search}
+            onChangeText={setSearch}
+            returnKeyType="search"
+          />
         </View>
       </View>
 
       {/* Main Content Area */}
-      <View className="flex-1 bg-white">
+      <View className="flex-1 bg-[#f8fafc] -mt-10 pt-16">
         <FlatList 
           data={filteredVendors}
           renderItem={renderVendor}
@@ -192,20 +182,14 @@ export default function VendorSearch() {
           contentContainerStyle={{ paddingBottom: 40 }}
           showsVerticalScrollIndicator={false}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-          ListHeaderComponent={
-            <View className="px-6 pt-8 pb-6">
-              <Text className="text-2xl font-black text-slate-900 tracking-tighter mb-1.5">Explore Verified Centers</Text>
-              <Text className="text-slate-400 text-[10px] font-black uppercase tracking-widest">Discover top-rated car wash vendors in your area</Text>
-            </View>
-          }
           ListEmptyComponent={
             !loading && !refreshing ? (
-              <View className="flex-1 items-center justify-center pt-10 px-10">
-                 <View className="w-20 h-20 bg-white rounded-3xl items-center justify-center mb-6 shadow-sm border border-slate-100">
-                    <Search size={32} color="#cbd5e1" />
+              <View className="flex-1 items-center justify-center pt-20 px-10">
+                 <View className="w-24 h-24 bg-white rounded-[32px] items-center justify-center mb-6 shadow-sm border border-slate-100">
+                    <Search size={36} color="#cbd5e1" />
                  </View>
-                 <Text className="text-slate-900 font-black text-lg text-center">No Centers Found</Text>
-                 <Text className="text-slate-400 text-xs font-semibold text-center mt-2">
+                 <Text className="text-slate-900 font-black text-xl text-center mb-2">No Centers Found</Text>
+                 <Text className="text-slate-400 text-sm font-semibold text-center">
                     Try adjusting your search criteria
                  </Text>
               </View>
@@ -214,8 +198,8 @@ export default function VendorSearch() {
         />
 
         {loading && !refreshing && (
-          <View className="absolute inset-0 bg-[#f8fafc] items-center justify-center z-10">
-             <ActivityIndicator color="#2563eb" size="large" />
+          <View className="absolute inset-0 bg-[#f8fafc] items-center justify-center z-10 pt-10">
+             <ActivityIndicator color="#3b82f6" size="large" />
           </View>
         )}
       </View>

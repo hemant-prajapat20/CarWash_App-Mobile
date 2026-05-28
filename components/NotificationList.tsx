@@ -20,10 +20,10 @@ export const NotificationList: React.FC = () => {
 
   const getIcon = (status: string) => {
     switch (status) {
-      case 'success': return { icon: <CheckCircle2 size={20} color="#10b981" />, bg: 'bg-emerald-50' };
-      case 'warning': return { icon: <AlertTriangle size={20} color="#f59e0b" />, bg: 'bg-amber-50' };
-      case 'error': return { icon: <XCircle size={20} color="#f43f5e" />, bg: 'bg-rose-50' };
-      default: return { icon: <Info size={20} color="#3b82f6" />, bg: 'bg-blue-50' };
+      case 'success': return { icon: <CheckCircle2 size={24} color="#10b981" />, bg: 'bg-emerald-50 border-emerald-100' };
+      case 'warning': return { icon: <AlertTriangle size={24} color="#f59e0b" />, bg: 'bg-amber-50 border-amber-100' };
+      case 'error': return { icon: <XCircle size={24} color="#f43f5e" />, bg: 'bg-rose-50 border-rose-100' };
+      default: return { icon: <Info size={24} color="#3b82f6" />, bg: 'bg-blue-50 border-blue-100' };
     }
   };
 
@@ -33,53 +33,55 @@ export const NotificationList: React.FC = () => {
     return (
       <Pressable 
         onPress={() => !item.isRead && dispatch(markRead(item._id))}
-        className={`bg-white border rounded-[32px] p-5 mb-3 flex-row gap-4 shadow-sm ${!item.isRead ? 'border-blue-200 bg-blue-50/20 border-l-4' : 'border-slate-100'}`}
+        className={`bg-white border rounded-[32px] p-6 mb-4 shadow-sm shadow-slate-200 flex-row gap-5 ${
+          !item.isRead ? 'border-slate-900 bg-white shadow-md' : 'border-slate-100 opacity-90'
+        }`}
       >
-        <View className={`w-12 h-12 rounded-2xl items-center justify-center shadow-sm ${bg} shrink-0`}>
+        <View className={`w-14 h-14 rounded-[20px] items-center justify-center border shadow-sm ${bg} shrink-0`}>
           {icon}
         </View>
         
         <View className="flex-1 min-w-0">
-          <View className="flex-row items-center gap-2 mb-1">
-            <Text className={`text-sm ${!item.isRead ? 'font-black text-slate-900' : 'font-bold text-slate-600'}`} numberOfLines={1}>
+          <View className="flex-row items-center gap-2 mb-1.5">
+            <Text className={`flex-1 text-[15px] tracking-tight ${!item.isRead ? 'font-black text-slate-900' : 'font-black text-slate-600'}`} numberOfLines={1}>
               {item.title}
             </Text>
-            {!item.isRead && <View className="w-2 h-2 bg-blue-600 rounded-full shrink-0" />}
+            {!item.isRead && <View className="w-2.5 h-2.5 bg-blue-600 rounded-full shrink-0 shadow-sm shadow-blue-200" />}
           </View>
           
-          <Text className={`text-[12px] leading-5 ${!item.isRead ? 'font-bold text-slate-800' : 'font-medium text-slate-400'}`} numberOfLines={2}>
+          <Text className={`text-[12px] leading-5 ${!item.isRead ? 'font-bold text-slate-600' : 'font-medium text-slate-500'}`} numberOfLines={3}>
             {item.message}
           </Text>
 
-          <Text className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-2">
+          <Text className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-2 mb-4">
             {format(new Date(item.createdAt), 'MMM dd, yyyy • hh:mm a')}
           </Text>
           
-          <View className="flex-row items-center flex-wrap gap-2.5 mt-3">
+          <View className="flex-row items-center flex-wrap gap-2.5 border-t border-slate-50 pt-4">
             {item.bookingId && (
               <TouchableOpacity 
                 onPress={() => router.push(`/invoice/${item.bookingId}` as any)}
-                className="flex-row items-center gap-1.5 bg-blue-50 border border-blue-100 px-3 py-1.5 rounded-xl shadow-sm"
+                className="flex-row items-center gap-1.5 bg-slate-900 px-4 py-2 rounded-xl shadow-sm shadow-slate-900/20"
               >
-                <FileText size={10} color="#2563eb" />
-                <Text className="text-[9px] font-black text-blue-600 uppercase tracking-widest">View Invoice</Text>
+                <FileText size={12} color="#ffffff" />
+                <Text className="text-[10px] font-black text-white uppercase tracking-widest">Invoice</Text>
               </TouchableOpacity>
             )}
             {!item.isRead && (
               <TouchableOpacity 
                 onPress={() => dispatch(markRead(item._id))}
-                className="flex-row items-center gap-1.5 bg-slate-50 border border-slate-100 px-3 py-1.5 rounded-xl shadow-sm"
+                className="flex-row items-center gap-1.5 bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl shadow-sm"
               >
-                <Check size={12} color="#3b82f6" />
-                <Text className="text-[9px] font-black text-slate-600 uppercase tracking-widest">Mark Read</Text>
+                <Check size={12} color="#0f172a" />
+                <Text className="text-[10px] font-black text-slate-900 uppercase tracking-widest">Mark Read</Text>
               </TouchableOpacity>
             )}
             <TouchableOpacity 
               onPress={() => dispatch(removeNotification(item._id))}
-              className="flex-row items-center gap-1.5 bg-slate-50 border border-slate-100 px-3 py-1.5 rounded-xl shadow-sm"
+              className="flex-row items-center gap-1.5 bg-rose-50 border border-rose-100 px-3 py-2 rounded-xl"
             >
-              <Trash2 size={12} color="#f43f5e" />
-              <Text className="text-[9px] font-black text-slate-600 uppercase tracking-widest">Delete</Text>
+              <Trash2 size={12} color="#e11d48" />
+              <Text className="text-[10px] font-black text-rose-600 uppercase tracking-widest">Clear</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -101,19 +103,19 @@ export const NotificationList: React.FC = () => {
       data={notifications}
       renderItem={renderItem}
       keyExtractor={(item) => item._id}
-      contentContainerStyle={{ padding: 20, paddingBottom: 100 }}
+      contentContainerStyle={{ paddingHorizontal: 24, paddingVertical: 16, paddingBottom: 100 }}
       showsVerticalScrollIndicator={false}
       refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#3b82f6']} />
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#0f172a']} />
       }
       ListEmptyComponent={
-        <View className="items-center justify-center py-32 bg-white rounded-[40px] border border-dashed border-slate-200">
-          <View className="w-20 h-20 bg-slate-50 rounded-full items-center justify-center mb-6">
-            <Bell size={32} color="#cbd5e1" />
+        <View className="items-center justify-center py-20 bg-white rounded-[40px] border border-dashed border-slate-200 mt-4 shadow-sm">
+          <View className="w-24 h-24 bg-slate-50 rounded-[32px] items-center justify-center mb-6 border border-slate-100">
+            <Bell size={36} color="#cbd5e1" />
           </View>
-          <Text className="text-lg font-black text-slate-300">All caught up!</Text>
-          <Text className="text-xs font-bold text-slate-400 mt-1 text-center px-10">
-            No business alerts found in your queue.
+          <Text className="text-xl font-black text-slate-900 tracking-tight">Inbox Clear</Text>
+          <Text className="text-[11px] font-bold text-slate-400 mt-2 text-center px-10 uppercase tracking-widest leading-5">
+            You're all caught up! New alerts will appear here.
           </Text>
         </View>
       }

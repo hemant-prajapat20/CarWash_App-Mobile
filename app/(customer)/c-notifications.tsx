@@ -4,10 +4,10 @@ import { NotificationList } from '../../components/NotificationList';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '../../store';
 import { fetchNotifications, markAllRead } from '../../store/notificationSlice';
-import { Check, ChevronLeft, Menu } from 'lucide-react-native';
+import { Check, ChevronLeft } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { DrawerActions, useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 
 export default function NotificationsScreen() {
   const dispatch = useDispatch<AppDispatch>();
@@ -25,52 +25,54 @@ export default function NotificationsScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={['top']}>
-      {/* Top Navbar */}
-      <View className="bg-white pt-2 pb-3 px-4 flex-row justify-between items-center z-10 shadow-sm shadow-slate-100 border-b border-slate-50">
-        <View className="flex-row items-center gap-3">
-          <TouchableOpacity 
-            onPress={() => {
-              if (navigation.canGoBack()) {
-                navigation.goBack();
-              } else {
-                navigation.dispatch(DrawerActions.openDrawer());
-              }
-            }}
-            className="w-10 h-10 bg-slate-50 items-center justify-center rounded-xl"
-          >
-            {navigation.canGoBack() ? (
-              <ChevronLeft size={22} color="#0f172a" />
-            ) : (
-              <Menu size={20} color="#0f172a" />
-            )}
-          </TouchableOpacity>
-          <View>
-            <Text className="text-lg font-black text-slate-900 tracking-tighter">My Notifications</Text>
-          </View>
+    <SafeAreaView className="flex-1 bg-slate-900" edges={['top']}>
+      {/* Premium Midnight Header */}
+      <View className="bg-slate-900 pt-2 pb-8 px-6 z-10 rounded-b-[40px] shadow-xl shadow-slate-900/50 flex-row justify-between items-center">
+        <View className="flex-row items-center gap-4">
+          {navigation.canGoBack() ? (
+            <TouchableOpacity 
+              onPress={() => navigation.goBack()}
+              className="w-10 h-10 bg-white/10 items-center justify-center rounded-2xl border border-white/20"
+            >
+              <ChevronLeft size={20} color="#ffffff" />
+            </TouchableOpacity>
+          ) : (
+            <View className="w-10 h-10" />
+          )}
+        </View>
+
+        <View className="flex-1 px-4 items-center">
+          <Text className="text-[10px] font-black text-blue-400 uppercase tracking-widest mb-0.5">Stay Updated</Text>
+          <Text className="text-lg font-black text-white tracking-tight">Notifications</Text>
         </View>
         
         <TouchableOpacity 
           onPress={handleMarkAllRead}
-          className={`px-3 py-2 rounded-xl flex-row items-center gap-2 border ${unreadCount > 0 ? 'bg-white border-slate-200 shadow-sm' : 'bg-slate-50 border-transparent opacity-50'}`}
+          activeOpacity={0.6}
+          className={`px-4 py-2.5 rounded-xl flex-row items-center gap-2 shadow-sm ${unreadCount > 0 ? 'bg-blue-600 shadow-blue-500/50' : 'bg-white/5 opacity-50 shadow-none'}`}
           disabled={unreadCount === 0}
         >
-          <Check size={14} color={unreadCount > 0 ? "#475569" : "#94a3b8"} />
-          <Text className={`text-[9px] font-bold uppercase tracking-widest ${unreadCount > 0 ? 'text-slate-600' : 'text-slate-400'}`}>
-            Mark all read
+          <Check size={14} color={unreadCount > 0 ? "#ffffff" : "#94a3b8"} />
+          <Text className={`text-[10px] font-black uppercase tracking-widest ${unreadCount > 0 ? 'text-white' : 'text-slate-300'}`}>
+            Read All
           </Text>
         </TouchableOpacity>
       </View>
 
-      <View className="flex-1 bg-slate-50">
-        <View className="px-5 pt-6 pb-2">
-          <Text className="text-[15px] font-bold text-slate-900 tracking-tight">My Notifications</Text>
-          <Text className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Manage your booking alerts and updates</Text>
+      <View className="flex-1 bg-[#f8fafc] -mt-10 pt-16">
+        <View className="px-6 pb-2 flex-row items-center justify-between">
+          <Text className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Your Inbox</Text>
+          {unreadCount > 0 && (
+            <View className="bg-blue-600 px-3 py-1.5 rounded-full shadow-sm shadow-blue-200">
+               <Text className="text-[9px] font-black text-white uppercase tracking-widest">{unreadCount} New Alerts</Text>
+            </View>
+          )}
         </View>
 
         {loading ? (
           <View className="flex-1 items-center justify-center">
-             <ActivityIndicator color="#2563eb" />
+             <ActivityIndicator color="#3b82f6" size="large" />
+             <Text className="text-slate-400 text-[10px] font-black uppercase tracking-widest mt-4">Fetching Alerts...</Text>
           </View>
         ) : (
           <NotificationList />
